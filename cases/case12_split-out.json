@@ -1,0 +1,219 @@
+{
+  "name": "Case 12 – Positionen einer Bestellung (Split Out)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-12-split-out",
+        "options": {}
+      },
+      "id": "ab373c76-cca3-4319-8c2c-406e32bb64d6",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f4f977c5-e147-4cb3-8d31-93b21ddf2654"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "a0c5c26e-a9f5-4221-ba68-bc86e30cf8a0",
+      "name": "Bestellung",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "positionen",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "bestellnummer",
+        "options": {}
+      },
+      "id": "0f40a768-c7b7-4d43-bf97-dee0435070b6",
+      "name": "Positionen aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3e23e7d7-b428-41e5-a4a9-8215b227edbc",
+      "name": "Lagerbestand reduzieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 12: Positionen einer Bestellung (Split Out)\n\nEine Bestellung enthält 4 Artikel. Für jeden Artikel soll der Lagerbestand reduziert werden.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "c2776784-c043-4933-9e23-6f3c29860e4e",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-12-split-out`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"bestellnummer\": \"B-500\",\n      \"kunde\": \"Müller GmbH\",\n      \"positionen\": [\n        {\n          \"artikel\": \"Schraube M8\",\n          \"menge\": 200\n        },\n        {\n          \"artikel\": \"Dübel 10mm\",\n          \"menge\": 200\n        },\n        {\n          \"artikel\": \"Winkel 90°\",\n          \"menge\": 40\n        },\n        {\n          \"artikel\": \"Bohrer 8mm\",\n          \"menge\": 2\n        }\n      ]\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "357beed3-a7d1-4627-8664-cf0389fc8403",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Split Out** auf das Feld `positionen` → Lager-Update.\n\nOption *Include: bestellnummer*, damit die Bestellnummer an jedem Artikel hängt.",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "ae33a769-17c4-4ecf-b115-40ca963fe974",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nDie Artikel stecken als **Liste in einem Item**. Split Out macht daraus 4 Items, danach läuft der Lager-Node automatisch 4-mal.\n\nIn Make entspricht das dem **Iterator**.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "4f746f1b-12df-4fcd-a18f-d3bb06babd31",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nKein Code-Node mit for-Schleife nötig.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "5bef6c47-01ba-47f5-ba5f-690c4909e477",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Bestellung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellung": {
+      "main": [
+        [
+          {
+            "node": "Positionen aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Positionen aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Lagerbestand reduzieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "bestellnummer": "B-500",
+                "kunde": "Müller GmbH",
+                "positionen": [
+                  {
+                    "artikel": "Schraube M8",
+                    "menge": 200
+                  },
+                  {
+                    "artikel": "Dübel 10mm",
+                    "menge": 200
+                  },
+                  {
+                    "artikel": "Winkel 90°",
+                    "menge": 40
+                  },
+                  {
+                    "artikel": "Bohrer 8mm",
+                    "menge": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

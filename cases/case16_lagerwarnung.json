@@ -1,0 +1,378 @@
+{
+  "name": "Case 16 – Lagerwarnung (Kombi)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-16-lagerwarnung",
+        "options": {}
+      },
+      "id": "79f61f23-957e-46d9-9d95-c782796b1556",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c94f1535-73d4-4860-9302-64765b4c4413"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "ad45db27-e590-487d-b95b-b3715610de9e",
+      "name": "Artikel einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "5a0e6746-c0e9-493c-acae-44db11d34f35",
+              "leftValue": "={{ $json.bestand }}",
+              "rightValue": "={{ $json.mindestbestand }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8d09645a-9732-4907-b104-691ca748db66",
+      "name": "Unter Mindestbestand",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "9cea6706-cd76-4f1c-8d3e-b4f7f98c9b16",
+              "leftValue": "={{ $json.lieferant }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "017e4c77-ae72-49a7-a93f-6f0d0a49579d",
+      "name": "Lieferant hinterlegt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "15ea94b9-7318-481f-9d33-e604e53f3713",
+      "name": "Bestellmail an Lieferant",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e9ec061b-9730-46e1-bf4b-5fb174257ddf",
+      "name": "Hinweis an Einkauf",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6e1c7ace-c03a-4fe4-8c58-26b586028235",
+      "name": "Zusammenführen",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "45c8167f-19c8-4c7c-8ef2-408e6339ac0c",
+      "name": "Übersicht bündeln",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f9ad3115-2048-4f77-b16e-1da063a81c4b",
+      "name": "Übersichtsmail",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 16: Lagerwarnung (Kombi)\n\nFällt der Bestand eines Artikels unter den Mindestbestand, geht automatisch eine Bestellmail raus, wenn ein Lieferant hinterlegt ist. Ohne Lieferant bekommt der Einkauf einen Hinweis. Am Ende gibt es eine Übersicht aller kritischen Artikel.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "88afe35c-7150-40a8-91d5-8e5039707a16",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-16-lagerwarnung`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"artikel\": \"Schraube M8\",\n      \"bestand\": 50,\n      \"mindestbestand\": 500,\n      \"lieferant\": \"Würth\"\n    },\n    {\n      \"artikel\": \"Dübel 10mm\",\n      \"bestand\": 900,\n      \"mindestbestand\": 300,\n      \"lieferant\": \"Fischer\"\n    },\n    {\n      \"artikel\": \"Spezialwinkel\",\n      \"bestand\": 3,\n      \"mindestbestand\": 20\n    },\n    {\n      \"artikel\": \"Bohrer 8mm\",\n      \"bestand\": 12,\n      \"mindestbestand\": 10,\n      \"lieferant\": \"Bosch\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "1908a1a7-3f0a-45e2-94d8-381d62b78cb5",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Filter** (`bestand` < `mindestbestand`) → **If** (`lieferant` *exists*) → Bestellmail / Hinweis → **Merge** → **Aggregate** → Übersichtsmail",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "8e5d5d72-041f-49e8-8bb2-2b90e9e98673",
+      "name": "Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nErst raus, was unkritisch ist (Filter), dann verzweigen (If), dann zusammenführen und bündeln.\n\nTestdaten: Schraube (mit Lieferant) und Spezialwinkel (ohne) sind kritisch, Dübel und Bohrer nicht.\n\nTipp: Der Filter vergleicht zwei Felder miteinander, nicht mit einer festen Zahl.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "8f141c37-94a3-4695-9028-fa6f325df161",
+      "name": "Note 12",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nHaben alle kritischen Artikel einen Lieferanten, bleibt ein Zweig leer und der Merge kann hängen. Alternative: Übersicht direkt nach dem Filter bauen.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "43504ada-8fd6-44f7-be76-706139137067",
+      "name": "Note 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Artikel einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artikel einzeln": {
+      "main": [
+        [
+          {
+            "node": "Unter Mindestbestand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unter Mindestbestand": {
+      "main": [
+        [
+          {
+            "node": "Lieferant hinterlegt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zusammenführen": {
+      "main": [
+        [
+          {
+            "node": "Übersicht bündeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Übersicht bündeln": {
+      "main": [
+        [
+          {
+            "node": "Übersichtsmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lieferant hinterlegt?": {
+      "main": [
+        [
+          {
+            "node": "Bestellmail an Lieferant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hinweis an Einkauf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellmail an Lieferant": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hinweis an Einkauf": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "artikel": "Schraube M8",
+                "bestand": 50,
+                "mindestbestand": 500,
+                "lieferant": "Würth"
+              },
+              {
+                "artikel": "Dübel 10mm",
+                "bestand": 900,
+                "mindestbestand": 300,
+                "lieferant": "Fischer"
+              },
+              {
+                "artikel": "Spezialwinkel",
+                "bestand": 3,
+                "mindestbestand": 20
+              },
+              {
+                "artikel": "Bohrer 8mm",
+                "bestand": 12,
+                "mindestbestand": 10,
+                "lieferant": "Bosch"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

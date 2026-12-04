@@ -1,0 +1,256 @@
+{
+  "name": "Case 02 – Pflichtfeld fehlt (If)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-02-pflichtfeld",
+        "options": {}
+      },
+      "id": "960cc13b-88af-40c4-98cc-892dc41223c8",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e4e0d1e5-b995-4665-b752-7cf3f7863cca"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "3ea78b52-83de-465b-96c6-dd5f480719fb",
+      "name": "Leads einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "fe0ebc75-92ff-4336-9132-e1c2514ff506",
+              "leftValue": "={{ $json.telefon }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "bb2b3883-8961-4e38-96c8-522d9b3c47a8",
+              "leftValue": "={{ $json.telefon }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "c94e9af1-3e4a-4b2b-8787-976c95c6c06c",
+      "name": "Telefon fehlt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ac616327-85ab-4982-9c2c-f6ab713dde4e",
+      "name": "Mail: Bitte um Telefonnummer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8887e76e-4e1e-445b-aaa1-c4490641d68c",
+      "name": "Lead an Vertrieb",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 2: Pflichtfeld fehlt (If)\n\nFehlt im Kontaktformular die Telefonnummer, bekommt der Interessent eine Mail mit der Bitte um seine Nummer. Ist sie da, geht der Lead an den Vertrieb.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "8665ab63-ef0a-44f5-9977-1d9119959052",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-02-pflichtfeld`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"name\": \"Lisa Weber\",\n      \"email\": \"lisa@weber.de\",\n      \"telefon\": \"0721 123456\"\n    },\n    {\n      \"name\": \"Tom Klein\",\n      \"email\": \"tom@klein.de\",\n      \"telefon\": \"\"\n    },\n    {\n      \"name\": \"Eva Roth\",\n      \"email\": \"eva@roth.de\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "e8f117aa-1419-4aa8-885d-3f48b2d3fda8",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**If** mit **OR**:\n- `telefon` *is empty*\n- `telefon` *does not exist*",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "c4b8f11f-1f3a-475a-add6-c2283afd851e",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nLeer (`\"\"`), nicht vorhanden und ungültig sind drei verschiedene Fälle. Nur mit OR werden beide Fehler erkannt.\n\nIn den Testdaten: Lisa hat Telefon, Tom leer, Eva gar kein Feld.\n\nErweiterung: Regex `^[+0-9 /-]{6,}$` prüft auch die Qualität.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "ed2b98aa-4152-4ea4-b3ab-1bb9aff02da1",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nNur *is empty* zu prüfen lässt Eva (Feld fehlt) je nach Einstellung durchrutschen.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "ee239664-cc7b-4a92-b980-c56648049804",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Leads einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads einzeln": {
+      "main": [
+        [
+          {
+            "node": "Telefon fehlt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telefon fehlt?": {
+      "main": [
+        [
+          {
+            "node": "Mail: Bitte um Telefonnummer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lead an Vertrieb",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "name": "Lisa Weber",
+                "email": "lisa@weber.de",
+                "telefon": "0721 123456"
+              },
+              {
+                "name": "Tom Klein",
+                "email": "tom@klein.de",
+                "telefon": ""
+              },
+              {
+                "name": "Eva Roth",
+                "email": "eva@roth.de"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

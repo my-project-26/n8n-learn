@@ -1,0 +1,298 @@
+{
+  "name": "Case 04 – Priorität nach Auftragswert (Switch)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-04-prioritaet",
+        "options": {}
+      },
+      "id": "b8a39ab5-5757-4eae-8024-252d73c7ebe3",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e5b837fc-6053-4e19-985d-a14ad23b3a03"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "46c794c2-226b-4ccd-b910-07957abae930",
+      "name": "Aufträge einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "fdebe76d-da09-451f-b155-91d0990576f5",
+                    "leftValue": "={{ $json.betrag }}",
+                    "rightValue": 10000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "über 10.000 €"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "19a1f811-d207-4c93-8ab3-6790c58ee126",
+                    "leftValue": "={{ $json.betrag }}",
+                    "rightValue": 1000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "1.000 – 10.000 €"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "0421f490-ed48-475f-8755-1a3c035cd7e3",
+      "name": "Wert-Stufe?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "08b44527-4f34-4701-99d2-12d002195c30",
+      "name": "GF + Vertrieb informieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4e3719bb-8901-48e4-89ca-6e640aa76922",
+      "name": "Vertrieb informieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d5c0f926-612e-4367-bffc-b00b93661dfb",
+      "name": "Normal bearbeiten (Fallback)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 4: Priorität nach Auftragswert (Switch)\n\nUnter 1.000 € normal, von 1.000 bis 10.000 € Vertrieb informieren, über 10.000 € zusätzlich die Geschäftsführung.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "7d67f7b4-b8f3-49ad-9a27-8751346edb16",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-04-prioritaet`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"auftrag\": \"A-1\",\n      \"betrag\": 450\n    },\n    {\n      \"auftrag\": \"A-2\",\n      \"betrag\": 4800\n    },\n    {\n      \"auftrag\": \"A-3\",\n      \"betrag\": 10000\n    },\n    {\n      \"auftrag\": \"A-4\",\n      \"betrag\": 25000\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "9af2e62e-9cd3-4af2-90f9-1ac4a84d7712",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Switch** mit Number-Regeln:\n1. `betrag` > 10000 → GF\n2. `betrag` >= 1000 → Vertrieb\n3. Fallback → normal",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "aabdddf6-5e2f-41c8-87aa-9244bf33dc6e",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\n**Größte Grenze zuerst**, weil der Switch beim ersten Treffer stoppt.\n\nTestdaten enthalten bewusst genau 10.000 € (A-3) → landet bei „Vertrieb“. Ist das gewollt? Das entscheidet der Fachbereich, nicht die Technik.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "8fd06afb-2d03-4548-b8e3-ab2b82480413",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nKommt der Betrag als Text („1.250,00“), schlägt der Zahlenvergleich fehl → vorher umwandeln.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "e92d47c6-f477-47b3-bce4-e619c4caab6b",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Wert-Stufe?": {
+      "main": [
+        [
+          {
+            "node": "GF + Vertrieb informieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vertrieb informieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normal bearbeiten (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Aufträge einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufträge einzeln": {
+      "main": [
+        [
+          {
+            "node": "Wert-Stufe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "auftrag": "A-1",
+                "betrag": 450
+              },
+              {
+                "auftrag": "A-2",
+                "betrag": 4800
+              },
+              {
+                "auftrag": "A-3",
+                "betrag": 10000
+              },
+              {
+                "auftrag": "A-4",
+                "betrag": 25000
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

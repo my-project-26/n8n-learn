@@ -1,0 +1,299 @@
+{
+  "name": "Case 05 – Mehrere Regeln treffen zu (Switch)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-05-mehrere-treffer",
+        "options": {}
+      },
+      "id": "44ee3890-cbc2-41ee-ad16-cf6cc1a59002",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "0f6e30b7-679b-45c7-95bd-aed9905d75da"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "0fbde706-3911-439e-8d99-f6ec0e141092",
+      "name": "Aufträge einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "a5c5cf2c-4d51-4982-bcd1-5709de9bd525",
+                    "leftValue": "={{ $json.betrag }}",
+                    "rightValue": 10000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Großauftrag"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "484cbce1-9b75-4539-b2bd-7dfc15e75cb9",
+                    "leftValue": "={{ $json.neukunde }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Neukunde"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "allMatchingOutputs": true
+        }
+      },
+      "id": "55184c26-b06c-4520-8230-45598bc4f441",
+      "name": "Wer muss informiert werden?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "435a97de-008c-4360-8d36-f7a503277838",
+      "name": "An Geschäftsführung",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b8b4a30d-06dd-48af-a9bb-8a9d4a095f5b",
+      "name": "An Onboarding",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0eb62a68-2cb8-42d5-804d-9733ef2bcf8a",
+      "name": "Nichts zu tun (Fallback)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 5: Mehrere Regeln treffen zu (Switch)\n\nEin Großauftrag über 10.000 € von einem Neukunden soll an die GF **und** ans Onboarding gehen.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "dc4d8768-cd74-4352-b74b-d8868dfa48c2",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-05-mehrere-treffer`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"auftrag\": \"A-10\",\n      \"betrag\": 15000,\n      \"neukunde\": true\n    },\n    {\n      \"auftrag\": \"A-11\",\n      \"betrag\": 15000,\n      \"neukunde\": false\n    },\n    {\n      \"auftrag\": \"A-12\",\n      \"betrag\": 800,\n      \"neukunde\": true\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "2014e99b-b563-4f59-8bc2-4c166c1ae37a",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Switch** mit Option **„Send data to all matching outputs“** (Options → aktiviert).\n\nAlternative: zwei If-Nodes parallel am selben Vorgänger.",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "0d24a7eb-7a97-4483-ae1f-5d5c2334fef7",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nStandardmäßig nimmt der Switch **nur den ersten Treffer**. Das passt bei Preisstufen (Case 4), aber nicht bei Benachrichtigungen.\n\nTest: A-10 muss in **beiden** Ausgängen ankommen. Option kurz ausschalten und nochmal testen → Unterschied zeigen.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "baae5d18-26f3-4fa6-a962-c58d2cdfad18",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nOhne die Option erfährt das Onboarding nie von A-10.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "82ee6f6e-a2e3-4a14-a208-89d181e44a52",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Wer muss informiert werden?": {
+      "main": [
+        [
+          {
+            "node": "An Geschäftsführung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "An Onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nichts zu tun (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Aufträge einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufträge einzeln": {
+      "main": [
+        [
+          {
+            "node": "Wer muss informiert werden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "auftrag": "A-10",
+                "betrag": 15000,
+                "neukunde": true
+              },
+              {
+                "auftrag": "A-11",
+                "betrag": 15000,
+                "neukunde": false
+              },
+              {
+                "auftrag": "A-12",
+                "betrag": 800,
+                "neukunde": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

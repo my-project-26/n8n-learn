@@ -1,0 +1,210 @@
+{
+  "name": "Case 10 – 50 Slack-Nachrichten (kein Loop!)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-10-kein-loop",
+        "options": {}
+      },
+      "id": "e37c2dad-d57e-4626-98df-8a3bc1dd4886",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e269f1bc-3d15-4460-bb0c-aa4abc05d89f"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "0726f246-2c8a-43ea-a0bf-ee6999c42d30",
+      "name": "Leads einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fa665a37-763e-4245-aa17-79fbb282388d",
+      "name": "Slack-Nachricht senden",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 10: 50 Slack-Nachrichten (kein Loop!)\n\nNeue Leads (hier 10 statt 50) sollen jeweils eine Slack-Nachricht auslösen.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "e0a1331d-eb97-4b35-a86c-bcea17247b72",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-10-kein-loop`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"name\": \"Lead 1\",\n      \"firma\": \"Firma 1\"\n    },\n    {\n      \"name\": \"Lead 2\",\n      \"firma\": \"Firma 2\"\n    },\n    {\n      \"name\": \"Lead 3\",\n      \"firma\": \"Firma 3\"\n    },\n    {\n      \"name\": \"Lead 4\",\n      \"firma\": \"Firma 4\"\n    },\n    {\n      \"name\": \"Lead 5\",\n      \"firma\": \"Firma 5\"\n    },\n    {\n      \"name\": \"Lead 6\",\n      \"firma\": \"Firma 6\"\n    },\n    {\n      \"name\": \"Lead 7\",\n      \"firma\": \"Firma 7\"\n    },\n    {\n      \"name\": \"Lead 8\",\n      \"firma\": \"Firma 8\"\n    },\n    {\n      \"name\": \"Lead 9\",\n      \"firma\": \"Firma 9\"\n    },\n    {\n      \"name\": \"Lead 10\",\n      \"firma\": \"Firma 10\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "4a6579ce-23b9-4016-955c-cf23c86c037d",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\nDen **Slack-Node direkt** anhängen, **ohne Loop**.",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "b1d2f74e-ff94-48c0-a281-630e70226afb",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nIn n8n läuft jeder Node **automatisch für jedes Item**. 10 Items bedeuten 10 Ausführungen.\n\nIm Output des Slack-Nodes sieht man: *10 items*.\n\nWichtigster Aha-Moment für Umsteiger von Make, die sonst unnötige Loops bauen.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "f1a1c8a4-55c1-40a8-bef1-8699b6465917",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nEin Loop Over Items hier macht den Workflow nur komplizierter, ohne Nutzen.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "92e9e7b2-c717-4aee-bb97-237e3d71ad0d",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Leads einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads einzeln": {
+      "main": [
+        [
+          {
+            "node": "Slack-Nachricht senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "name": "Lead 1",
+                "firma": "Firma 1"
+              },
+              {
+                "name": "Lead 2",
+                "firma": "Firma 2"
+              },
+              {
+                "name": "Lead 3",
+                "firma": "Firma 3"
+              },
+              {
+                "name": "Lead 4",
+                "firma": "Firma 4"
+              },
+              {
+                "name": "Lead 5",
+                "firma": "Firma 5"
+              },
+              {
+                "name": "Lead 6",
+                "firma": "Firma 6"
+              },
+              {
+                "name": "Lead 7",
+                "firma": "Firma 7"
+              },
+              {
+                "name": "Lead 8",
+                "firma": "Firma 8"
+              },
+              {
+                "name": "Lead 9",
+                "firma": "Firma 9"
+              },
+              {
+                "name": "Lead 10",
+                "firma": "Firma 10"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

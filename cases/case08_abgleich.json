@@ -1,0 +1,242 @@
+{
+  "name": "Case 08 – Unbezahlte Aufträge finden (Merge)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-08-abgleich",
+        "options": {}
+      },
+      "id": "d2464358-f9f0-4d87-9271-a3570a2cb854",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "95569858-9b48-4731-9cd7-7293ce4acb17"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.auftraege",
+        "options": {}
+      },
+      "id": "17906071-8dd7-46e8-b94f-6b3b8a5756db",
+      "name": "Aufträge",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.zahlungen",
+        "options": {}
+      },
+      "id": "082aab52-232a-42ee-8a70-e106198b53bf",
+      "name": "Zahlungen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "auftragsnummer",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "id": "ed63298a-b902-4243-a14f-c489910b69d2",
+      "name": "Abgleich: was fehlt?",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fdde8969-0571-42aa-897e-74fd432b6c92",
+      "name": "Zahlungserinnerung",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 8: Unbezahlte Aufträge finden (Merge)\n\nEs gibt eine Liste aller Aufträge und eine aller Zahlungen. Welche Aufträge sind unbezahlt?",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "e8e77e0c-8e2a-4a54-8cec-cb88eafb26a1",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-08-abgleich`\n4. Body (JSON):\n```json\n{\n  \"auftraege\": [\n    {\n      \"auftragsnummer\": \"A-1\",\n      \"kunde\": \"Müller GmbH\",\n      \"betrag\": 1200\n    },\n    {\n      \"auftragsnummer\": \"A-2\",\n      \"kunde\": \"Schmidt AG\",\n      \"betrag\": 340\n    },\n    {\n      \"auftragsnummer\": \"A-3\",\n      \"kunde\": \"Bauer KG\",\n      \"betrag\": 780\n    },\n    {\n      \"auftragsnummer\": \"A-4\",\n      \"kunde\": \"Klein OHG\",\n      \"betrag\": 95\n    }\n  ],\n  \"zahlungen\": [\n    {\n      \"auftragsnummer\": \"A-1\",\n      \"bezahlt_am\": \"2026-11-02\"\n    },\n    {\n      \"auftragsnummer\": \"A-3\",\n      \"bezahlt_am\": \"2026-11-05\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "657a2d83-2ed0-4fb9-b7e8-02f0b2b6614b",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Merge**\n- Mode: *Combine*\n- Match: `auftragsnummer`\n- Output: **Keep Non-Matches**, Daten aus **Input 1**\n\nAlternative: **Compare Datasets**-Node",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "5c729bd2-a26c-42df-8a0d-bed69aceff47",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nMerge kann nicht nur zusammenführen, sondern auch **abgleichen**.\n\nErgebnis: A-2 und A-4.\n\nCompare Datasets liefert direkt vier Ausgänge (nur in A, nur in B, gleich, verschieden). Lernpunkt: Oft gibt es einen spezialisierten Node.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "a694ba2e-f77b-4d79-ba3e-aeffacdd1a4a",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Aufträge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Zahlungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufträge": {
+      "main": [
+        [
+          {
+            "node": "Abgleich: was fehlt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zahlungen": {
+      "main": [
+        [
+          {
+            "node": "Abgleich: was fehlt?",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Abgleich: was fehlt?": {
+      "main": [
+        [
+          {
+            "node": "Zahlungserinnerung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "auftraege": [
+              {
+                "auftragsnummer": "A-1",
+                "kunde": "Müller GmbH",
+                "betrag": 1200
+              },
+              {
+                "auftragsnummer": "A-2",
+                "kunde": "Schmidt AG",
+                "betrag": 340
+              },
+              {
+                "auftragsnummer": "A-3",
+                "kunde": "Bauer KG",
+                "betrag": 780
+              },
+              {
+                "auftragsnummer": "A-4",
+                "kunde": "Klein OHG",
+                "betrag": 95
+              }
+            ],
+            "zahlungen": [
+              {
+                "auftragsnummer": "A-1",
+                "bezahlt_am": "2026-11-02"
+              },
+              {
+                "auftragsnummer": "A-3",
+                "bezahlt_am": "2026-11-05"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

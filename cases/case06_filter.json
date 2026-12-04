@@ -1,0 +1,282 @@
+{
+  "name": "Case 06 – Firmen-Mails filtern (Filter vs. If)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-06-filter",
+        "options": {}
+      },
+      "id": "456b32cb-52f1-4d0f-8af0-788226b893b5",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4cef1455-471f-454d-adc8-1e6531f3ff5c"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "93bcd72f-89d3-4609-97a0-31115cb285a2",
+      "name": "Anmeldungen einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "6b0fadb7-6b26-43fc-babf-8c7ded2b9158",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "gmail",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "47807af6-f71a-40eb-b734-9cd314ea4e11",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "web.de",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "79262a83-ca53-4f82-ac64-428c0594ef76",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "gmx",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "0283d9ca-1202-40d7-aa56-74c29089d91b",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "t-online",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "63875cd3-a7dd-43f1-a30b-e152351ce6ed",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "yahoo",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "1b6f1580-4f4f-46af-9fad-46dec154825d",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "outlook",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            },
+            {
+              "id": "85381c9f-afd8-4570-9dad-dad990d8abd0",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "hotmail",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0e993748-79b1-4cd1-8e5d-941071d14094",
+      "name": "Nur Firmen-Mails",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2a1592aa-8b4d-4fde-809c-98d606262447",
+      "name": "Ins CRM übernehmen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 6: Firmen-Mails filtern (Filter vs. If)\n\nVon den Newsletter-Anmeldungen kommen nur die mit Firmen-Mail (kein gmail, web.de usw.) ins CRM.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "4986872b-d6b7-47b2-a1cb-c6d57650c991",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-06-filter`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"email\": \"info@mueller-gmbh.de\"\n    },\n    {\n      \"email\": \"peter123@gmail.com\"\n    },\n    {\n      \"email\": \"s.schmidt@schmidt-ag.de\"\n    },\n    {\n      \"email\": \"hans@web.de\"\n    },\n    {\n      \"email\": \"lisa@gmx.de\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "181fa166-8327-4796-a43a-ff21047c0134",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Filter** mit AND:\n`email` *not contains* gmail / web.de / gmx / …",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "60a8f5f4-a57a-425b-bae8-b57768d102a4",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nMit den aussortierten Anmeldungen passiert **nichts** → Filter.\n\nSollen die anderen eine andere Mail bekommen → **If**.\n\n**Kernfrage:** Gibt es einen Sonst-Weg?\n\nDiskussion: Blacklist (Freemailer raus) oder Whitelist (nur bekannte Kundendomains)?",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "825dc96f-119a-436c-9831-c99bbfabc4e0",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nDer Filter wirft Items **still** raus. Später sieht niemand, wie viele es waren. Für Nachvollziehbarkeit manchmal besser: If + Log-Zweig.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "31dedab9-7488-42d9-9865-141e215da31f",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Anmeldungen einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anmeldungen einzeln": {
+      "main": [
+        [
+          {
+            "node": "Nur Firmen-Mails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nur Firmen-Mails": {
+      "main": [
+        [
+          {
+            "node": "Ins CRM übernehmen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "email": "info@mueller-gmbh.de"
+              },
+              {
+                "email": "peter123@gmail.com"
+              },
+              {
+                "email": "s.schmidt@schmidt-ag.de"
+              },
+              {
+                "email": "hans@web.de"
+              },
+              {
+                "email": "lisa@gmx.de"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

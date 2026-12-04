@@ -1,0 +1,328 @@
+{
+  "name": "Case 15 – Wochenreport Top-Kunden (Kombi)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-15-wochenreport",
+        "options": {}
+      },
+      "id": "9724df4a-91df-45ba-9c1f-75fa88d37786",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a86fbb86-4ee1-4454-a761-c6bbf6f65610"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "26aff4d9-f45a-42e8-8b65-1ec710da9093",
+      "name": "Umsätze einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "betrag"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "kunde",
+        "options": {}
+      },
+      "id": "b1928ce9-b8de-4233-9be9-bd164021dca7",
+      "name": "Umsatz pro Kunde",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "sum_betrag",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8b688539-b919-4c82-8dd4-362e61411d89",
+      "name": "Sortieren (absteigend)",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "eb7b9d82-f161-4dcb-b0c6-02c36c426c49",
+      "name": "Top 5",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "6cdc2dd5-4353-4a64-9dda-dcb90c2afb5d",
+      "name": "Bündeln",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3ca16fd9-3b00-4728-baa5-f1b7b4c7fc79",
+      "name": "Mail an GF",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 15: Wochenreport Top-Kunden (Kombi)\n\nJeden Montag soll die GF eine Mail mit dem Umsatz der letzten Woche pro Kunde bekommen, beschränkt auf die Top 5.\n\n(In echt: Schedule Trigger montags statt Webhook)",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "0442a749-a466-4549-bc63-1c8d1427c536",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-15-wochenreport`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"kunde\": \"Müller GmbH\",\n      \"betrag\": 1200\n    },\n    {\n      \"kunde\": \"Schmidt AG\",\n      \"betrag\": 340\n    },\n    {\n      \"kunde\": \"Müller GmbH\",\n      \"betrag\": 4800\n    },\n    {\n      \"kunde\": \"Bauer KG\",\n      \"betrag\": 780\n    },\n    {\n      \"kunde\": \"Klein OHG\",\n      \"betrag\": 95\n    },\n    {\n      \"kunde\": \"Schmidt AG\",\n      \"betrag\": 2100\n    },\n    {\n      \"kunde\": \"Weber & Co\",\n      \"betrag\": 3300\n    },\n    {\n      \"kunde\": \"Roth GmbH\",\n      \"betrag\": 150\n    },\n    {\n      \"kunde\": \"Bauer KG\",\n      \"betrag\": 1900\n    },\n    {\n      \"kunde\": \"Neumann AG\",\n      \"betrag\": 620\n    },\n    {\n      \"kunde\": \"Weber & Co\",\n      \"betrag\": 400\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "1000db10-7702-4db0-8d09-7bbaf0f48f7e",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Summarize** (Summe `betrag`, gruppiert nach `kunde`) → **Sort** (absteigend) → **Limit** (5) → **Aggregate** → Mail",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "03eaa3b5-0e23-40d2-8ec2-c5e6bf5590ea",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nTypische Report-Kette: **verdichten → ordnen → begrenzen → bündeln**.\n\nSummarize funktioniert wie eine Pivot-Tabelle. Das Ergebnisfeld heißt `sum_betrag`.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "2bbc064f-c125-4e47-bd8f-06644850bd58",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nDie Reihenfolge zählt: **Limit vor Sort** liefert irgendwelche 5 Kunden statt der Top 5.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "63ba0e7e-12a5-4eb5-b95e-01eb13fe29f6",
+      "name": "Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Umsätze einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Umsätze einzeln": {
+      "main": [
+        [
+          {
+            "node": "Umsatz pro Kunde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Umsatz pro Kunde": {
+      "main": [
+        [
+          {
+            "node": "Sortieren (absteigend)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sortieren (absteigend)": {
+      "main": [
+        [
+          {
+            "node": "Top 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Top 5": {
+      "main": [
+        [
+          {
+            "node": "Bündeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bündeln": {
+      "main": [
+        [
+          {
+            "node": "Mail an GF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "kunde": "Müller GmbH",
+                "betrag": 1200
+              },
+              {
+                "kunde": "Schmidt AG",
+                "betrag": 340
+              },
+              {
+                "kunde": "Müller GmbH",
+                "betrag": 4800
+              },
+              {
+                "kunde": "Bauer KG",
+                "betrag": 780
+              },
+              {
+                "kunde": "Klein OHG",
+                "betrag": 95
+              },
+              {
+                "kunde": "Schmidt AG",
+                "betrag": 2100
+              },
+              {
+                "kunde": "Weber & Co",
+                "betrag": 3300
+              },
+              {
+                "kunde": "Roth GmbH",
+                "betrag": 150
+              },
+              {
+                "kunde": "Bauer KG",
+                "betrag": 1900
+              },
+              {
+                "kunde": "Neumann AG",
+                "betrag": 620
+              },
+              {
+                "kunde": "Weber & Co",
+                "betrag": 400
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

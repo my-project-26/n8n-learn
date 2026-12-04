@@ -1,0 +1,509 @@
+{
+  "name": "Case 14 – Bestellungseingang komplett (Kombi)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-14-bestellungseingang",
+        "options": {}
+      },
+      "id": "2c95e276-55cf-4d80-9817-65f28a83cb81",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "77d1be30-d65e-4575-a16f-261f593c439a"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "a315e5c1-f7b5-4109-b745-a46b7de66712",
+      "name": "Bestellungen einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "8ae9e422-5ab7-479e-8984-99615d05eda4",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@test",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d30a57be-08e6-45cf-9b5d-8ac487f27da8",
+      "name": "Keine Testbestellungen",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bc43a0b4-e476-4f58-a69f-d4d5d200508f",
+      "name": "Ins Sheet loggen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crm = ['max@mueller-gmbh.de', 'anna@schmidt-ag.de'];\nreturn { json: { ...$json, kunden_id: crm.includes($json.email) ? 'C-' + (crm.indexOf($json.email) + 1001) : undefined } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "b5b6cad1-0cdd-4777-8050-027dcc055ff0",
+      "name": "CRM-Suche (simuliert)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "6b1b3611-70de-404c-8d2b-78c20f87766f",
+              "leftValue": "={{ $json.kunden_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bfda6f9a-82f3-456f-b4ae-708d2534e86d",
+      "name": "Neukunde?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0ea1934e-b840-4253-aac4-7a46d54a10db",
+      "name": "Kontakt anlegen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "543e8ebf-d148-40ad-bc27-e8efc9cd7082",
+      "name": "Bestellung anhängen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c3198c1c-c658-4333-817f-53ebec9430bc",
+      "name": "Zusammenführen",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "4e381336-5e38-4ae9-b1b4-9bd21aaeb343",
+                    "leftValue": "={{ $json.betrag }}",
+                    "rightValue": 10000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "über 10.000 €"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "ef9ad9bd-eec1-46aa-9095-070cf86f6276",
+                    "leftValue": "={{ $json.betrag }}",
+                    "rightValue": 1000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "1.000 – 10.000 €"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "4570e4b4-a4e7-4000-8d3b-5905e82fd56e",
+      "name": "Wert-Stufe?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c2cf262a-25fc-4c40-aaf3-e7a4e49ab228",
+      "name": "GF + Vertrieb informieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0efa04e8-bc90-413d-8202-d54204b11b6a",
+      "name": "Vertrieb informieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "15eedb15-2ff2-40c5-869f-0d4d43ffe255",
+      "name": "Normal bearbeiten",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 14: Bestellungseingang komplett (Kombi)\n\nBestellungen kommen per Webhook. Testbestellungen (Mail enthält „@test“) werden ignoriert, Neukunden angelegt, je nach Wert unterschiedliche Personen informiert, und alles wird geloggt.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "bb2e8bcf-b541-43df-84b1-2333367944bc",
+      "name": "Note 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-14-bestellungseingang`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"email\": \"max@mueller-gmbh.de\",\n      \"bestellnummer\": \"B-1\",\n      \"betrag\": 15000\n    },\n    {\n      \"email\": \"neu@firma-x.de\",\n      \"bestellnummer\": \"B-2\",\n      \"betrag\": 2500\n    },\n    {\n      \"email\": \"dev@test.de\",\n      \"bestellnummer\": \"B-3\",\n      \"betrag\": 99\n    },\n    {\n      \"email\": \"anna@schmidt-ag.de\",\n      \"bestellnummer\": \"B-4\",\n      \"betrag\": 300\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "bc91498d-6416-4df3-b32d-2b5d522cc4f9",
+      "name": "Note 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Filter** → **Sheet** → CRM-Suche → **If** (Neukunde?) → **Merge** → **Switch** (Wert)",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "6cea071a-40f6-433e-9807-d1c6146c9e07",
+      "name": "Note 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nKombiniert: Filter (kein Sonst-Weg), If (2 Wege), Merge (vereinen), Switch (Stufen).\n\nDas Logging kommt bewusst **früh**, damit kein Zweig vergessen wird (Case 9).\n\nBewertung von Gruppenlösungen: Grenzfälle? Regel an einer Stelle? Geht nichts still verloren? Verständliche Node-Namen?",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "828088eb-646a-45ca-93dc-60ec1e8d1d54",
+      "name": "Note 16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nMerge (Append) wartet auf beide Zweige. Hier sind in den Testdaten beide befüllt. Was passiert, wenn nur Neukunden kommen?",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "37b112a6-60fa-4139-8d9b-06dbb38eacf5",
+      "name": "Note 17",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Wert-Stufe?": {
+      "main": [
+        [
+          {
+            "node": "GF + Vertrieb informieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vertrieb informieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normal bearbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen einzeln": {
+      "main": [
+        [
+          {
+            "node": "Keine Testbestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keine Testbestellungen": {
+      "main": [
+        [
+          {
+            "node": "Ins Sheet loggen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ins Sheet loggen": {
+      "main": [
+        [
+          {
+            "node": "CRM-Suche (simuliert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM-Suche (simuliert)": {
+      "main": [
+        [
+          {
+            "node": "Neukunde?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zusammenführen": {
+      "main": [
+        [
+          {
+            "node": "Wert-Stufe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neukunde?": {
+      "main": [
+        [
+          {
+            "node": "Kontakt anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bestellung anhängen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontakt anlegen": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellung anhängen": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "email": "max@mueller-gmbh.de",
+                "bestellnummer": "B-1",
+                "betrag": 15000
+              },
+              {
+                "email": "neu@firma-x.de",
+                "bestellnummer": "B-2",
+                "betrag": 2500
+              },
+              {
+                "email": "dev@test.de",
+                "bestellnummer": "B-3",
+                "betrag": 99
+              },
+              {
+                "email": "anna@schmidt-ag.de",
+                "bestellnummer": "B-4",
+                "betrag": 300
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "name": "Case 09 – Zweige wieder vereinen (Merge-Falle)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-09-zweige",
+        "options": {}
+      },
+      "id": "14a63542-58b2-4588-a2a8-320f4b0e2a0d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2ccb1507-5ac8-49b1-a3d0-61170fc8fc16"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "e9e3fb9a-7dcf-4c1c-98d6-97b798d0f0f7",
+      "name": "Aufträge einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2520195f-297f-4c4e-813c-bde1d6f72be3",
+      "name": "Ins Google Sheet loggen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "4f3bfcda-b464-4e94-8ef0-bc4a0037601a",
+                    "leftValue": "={{ $json.betrag }}",
+                    "rightValue": 10000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "über 10.000 €"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "44cfd549-a25d-4082-9c73-876f4189034f",
+                    "leftValue": "={{ $json.betrag }}",
+                    "rightValue": 1000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "1.000 – 10.000 €"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "1357082a-ec9e-4049-8cc7-86b26571e725",
+      "name": "Wert-Stufe?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f8eabc65-940e-4f1a-9bc5-0eb4f09fa9e0",
+      "name": "GF informieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fadc16c7-3f5f-45ba-9217-8fcca6d8c1e5",
+      "name": "Vertrieb informieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8c2a6d5f-d8be-45b3-ae2c-76f58cc71e57",
+      "name": "Normal bearbeiten",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 9: Zweige wieder vereinen (Merge-Falle)\n\nNach dem Switch aus Case 4 soll jeder Auftrag ins Google Sheet, egal welcher Zweig.\n\n**Übung:** Erst selbst mit Merge nach dem Switch bauen, dann diese Lösung vergleichen.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "cc5c34a4-257a-4dc8-879e-80708270768d",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-09-zweige`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"auftrag\": \"A-1\",\n      \"betrag\": 450\n    },\n    {\n      \"auftrag\": \"A-2\",\n      \"betrag\": 25000\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "eacbc1d9-4fda-449b-b617-f1c911febfb3",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\nDen **Sheet-Node vor den Switch** setzen: erst loggen, dann verzweigen.\n\nAlternativen:\n- Sheet-Node an jeden Zweig\n- Merge (Append) nach den Zweigen",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "edc9e74e-8aff-4d12-a0e6-03f1df579e43",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nManchmal hilft es mehr, die **Reihenfolge umzustellen**, als einen Node hinzuzufügen.\n\nTestdaten: Kein Auftrag zwischen 1.000 und 10.000 € → der mittlere Zweig bleibt leer. Genau hier würde ein Merge Probleme machen.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "d7ffb338-7c48-449d-aafa-2600fbf3e82b",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\n**Merge wartet auf beide Eingänge.** Läuft ein Zweig leer, kommt am Merge nichts an.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "1d9285d9-50f9-48cf-9b0e-6391ff76453c",
+      "name": "Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Wert-Stufe?": {
+      "main": [
+        [
+          {
+            "node": "GF informieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vertrieb informieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normal bearbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Aufträge einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufträge einzeln": {
+      "main": [
+        [
+          {
+            "node": "Ins Google Sheet loggen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ins Google Sheet loggen": {
+      "main": [
+        [
+          {
+            "node": "Wert-Stufe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "auftrag": "A-1",
+                "betrag": 450
+              },
+              {
+                "auftrag": "A-2",
+                "betrag": 25000
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

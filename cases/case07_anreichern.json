@@ -1,0 +1,254 @@
+{
+  "name": "Case 07 – Daten anreichern (Merge)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-07-anreichern",
+        "options": {}
+      },
+      "id": "605ccdb2-bf73-4eec-91b0-b46d3608a8aa",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "fad6dbb7-268d-4784-bfcc-5f1c4ea249a0"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.bestellungen",
+        "options": {}
+      },
+      "id": "7f406340-7863-4330-8647-d6b5332280d0",
+      "name": "Bestellungen (Shop)",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.crm",
+        "options": {}
+      },
+      "id": "391488e6-ab9d-4d48-a15e-abfed9981fd9",
+      "name": "Kunden (CRM)",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "kundennummer",
+        "joinMode": "keepEverything",
+        "options": {}
+      },
+      "id": "5035c18e-01b5-4a16-a565-b43a771265df",
+      "name": "Merge nach Kundennummer",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0c8a620a-e7e5-4097-9094-b7628c8c2966",
+      "name": "Report-Zeile schreiben",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 7: Daten anreichern (Merge)\n\nBestellungen kommen aus dem Shop, Kundendaten (Branche, Ansprechpartner) aus dem CRM. Für den Report soll beides in einer Zeile stehen.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "9e684398-55f5-43bd-9ed6-6c17cec3188a",
+      "name": "Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-07-anreichern`\n4. Body (JSON):\n```json\n{\n  \"bestellungen\": [\n    {\n      \"bestellnummer\": \"B-1\",\n      \"kundennummer\": \"K-1\",\n      \"betrag\": 1200\n    },\n    {\n      \"bestellnummer\": \"B-2\",\n      \"kundennummer\": \"K-2\",\n      \"betrag\": 340\n    },\n    {\n      \"bestellnummer\": \"B-3\",\n      \"kundennummer\": \"K-9\",\n      \"betrag\": 780\n    }\n  ],\n  \"crm\": [\n    {\n      \"kundennummer\": \"K-1\",\n      \"firma\": \"Müller GmbH\",\n      \"branche\": \"Bau\"\n    },\n    {\n      \"kundennummer\": \"K-2\",\n      \"firma\": \"Schmidt AG\",\n      \"branche\": \"Handel\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "1eadabd6-79be-45f2-97be-f8dee80ff57a",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Merge**\n- Mode: *Combine*\n- Match: `kundennummer`\n- Output: *Keep Everything* (zum Testen)",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "3f18448e-3626-4b99-b4da-19b78bf72104",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nMerge verbindet zwei Quellen über ein gemeinsames Feld, wie ein **SVERWEIS**.\n\nB-3 hat Kunde K-9, den es im CRM nicht gibt. Spiel mit der Output-Option:\n- *Keep Matches* → B-3 verschwindet\n- *Enrich Input 1* → B-3 bleibt, ohne Firma",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "f6292b46-273c-4048-a825-919f09feb6df",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\n*By Position* ist gefährlich, wenn die Reihenfolge nicht garantiert gleich ist.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "abd3e2b7-a744-48c7-bb2a-3426d29befbd",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen (Shop)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Kunden (CRM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen (Shop)": {
+      "main": [
+        [
+          {
+            "node": "Merge nach Kundennummer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kunden (CRM)": {
+      "main": [
+        [
+          {
+            "node": "Merge nach Kundennummer",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge nach Kundennummer": {
+      "main": [
+        [
+          {
+            "node": "Report-Zeile schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "bestellungen": [
+              {
+                "bestellnummer": "B-1",
+                "kundennummer": "K-1",
+                "betrag": 1200
+              },
+              {
+                "bestellnummer": "B-2",
+                "kundennummer": "K-2",
+                "betrag": 340
+              },
+              {
+                "bestellnummer": "B-3",
+                "kundennummer": "K-9",
+                "betrag": 780
+              }
+            ],
+            "crm": [
+              {
+                "kundennummer": "K-1",
+                "firma": "Müller GmbH",
+                "branche": "Bau"
+              },
+              {
+                "kundennummer": "K-2",
+                "firma": "Schmidt AG",
+                "branche": "Handel"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

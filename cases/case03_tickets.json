@@ -1,0 +1,339 @@
+{
+  "name": "Case 03 – Support-Tickets nach Thema (Switch)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-03-tickets",
+        "options": {}
+      },
+      "id": "791a1339-2e0f-46af-8215-d10873589e70",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d09d8077-1b62-4b1c-bccf-8d7f115e99e9"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "c95cb5d8-682e-4151-9f98-8c25c3447ac5",
+      "name": "Tickets einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "d84fb4b1-f529-47e2-a4e3-a75c6e892c17",
+                    "leftValue": "={{ $json.betreff }}",
+                    "rightValue": "Rechnung",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rechnung"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "5d6b416b-38f0-4548-899a-bf36dd809e32",
+                    "leftValue": "={{ $json.betreff }}",
+                    "rightValue": "Lieferung",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lieferung"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "f6944867-35f5-40ad-ab9e-163d56232275",
+                    "leftValue": "={{ $json.betreff }}",
+                    "rightValue": "Reklamation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reklamation"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "45bc8f33-ef1f-481c-9115-4c00df80243c",
+      "name": "Thema?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "902cde24-5ee0-420b-a107-46f50cbce5fd",
+      "name": "An Buchhaltung",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d697a09e-3558-4532-9188-ce28959e8a94",
+      "name": "An Lager",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "034a7ec7-30b1-498d-a141-0753bd76506d",
+      "name": "An Qualität",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "cabfa3e7-b4b3-428d-961a-6c9568796779",
+      "name": "An Support (Fallback)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 3: Support-Tickets nach Thema (Switch)\n\nTickets mit „Rechnung“ gehen an die Buchhaltung, „Lieferung“ ans Lager, „Reklamation“ an Qualität, alles andere an den Support.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "9f6796f8-93c5-48f0-aa00-3c5da551ead6",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-03-tickets`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"betreff\": \"AW: Rechnung 4711 falsch\",\n      \"kunde\": \"Müller GmbH\"\n    },\n    {\n      \"betreff\": \"Lieferung noch nicht da\",\n      \"kunde\": \"Schmidt AG\"\n    },\n    {\n      \"betreff\": \"Reklamation Gehäuse defekt\",\n      \"kunde\": \"Bauer KG\"\n    },\n    {\n      \"betreff\": \"Frage zu Öffnungszeiten\",\n      \"kunde\": \"Klein OHG\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "690833f9-cbb9-4124-b64d-a5ec4aa443a1",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Switch** (Rules) auf `betreff` *contains* …\n- 3 Regeln\n- **Fallback-Ausgang** aktiviert",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "fdecff65-9ef9-4c85-ad70-f38a79a62d7e",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nMehr als 2 Wege → Switch. Mit If bräuchte man 3 verschachtelte Nodes.\n\n*contains* statt *equal to*, weil Betreffs wie „AW: Rechnung 4711“ sonst durchfallen.\n\nDiskussion: Was passiert mit „Rechnung zur Reklamation“? → Reihenfolge der Regeln entscheidet.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "73c241f7-0b61-4bc8-a8cb-59a32bbb1892",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nOhne aktivierten Fallback verschwinden Tickets, die keine Regel treffen (hier: „Öffnungszeiten“).",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "f85c44ab-a808-4259-8450-3ba82f2ece14",
+      "name": "Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Thema?": {
+      "main": [
+        [
+          {
+            "node": "An Buchhaltung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "An Lager",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "An Qualität",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "An Support (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Tickets einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tickets einzeln": {
+      "main": [
+        [
+          {
+            "node": "Thema?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "betreff": "AW: Rechnung 4711 falsch",
+                "kunde": "Müller GmbH"
+              },
+              {
+                "betreff": "Lieferung noch nicht da",
+                "kunde": "Schmidt AG"
+              },
+              {
+                "betreff": "Reklamation Gehäuse defekt",
+                "kunde": "Bauer KG"
+              },
+              {
+                "betreff": "Frage zu Öffnungszeiten",
+                "kunde": "Klein OHG"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

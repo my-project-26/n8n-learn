@@ -1,0 +1,267 @@
+{
+  "name": "Case 01 – Neukunde oder Bestandskunde (If)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-01-neukunde",
+        "options": {}
+      },
+      "id": "e04e5b52-466e-4de3-80b6-783559b0119f",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d7235f2e-e3e7-43bf-8524-b94555055709"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "cd4d6e63-6e16-4050-aeec-fbdfb9ac9e6b",
+      "name": "Bestellungen einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulierte CRM-Datenbank\nconst crm = [\n  { id: 'C-1001', email: 'max@mueller-gmbh.de', firma: 'Müller GmbH' },\n  { id: 'C-1002', email: 'anna@schmidt-ag.de', firma: 'Schmidt AG' },\n];\nconst treffer = crm.find(k => k.email === $json.email.toLowerCase());\n// Kein Treffer -> leeres Item (wie 'Always Output Data')\nreturn { json: treffer ? { ...treffer, bestellung: $json } : { bestellung: $json } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "1bcbe662-fbda-4ab3-ad7a-d421f0025120",
+      "name": "CRM-Suche (simuliert)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "f09573c6-17d2-4644-b50b-7c02758957ea",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "323e2cf7-2adf-47db-bace-3127760583ce",
+      "name": "Kunde gefunden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ddc51a7a-d975-4277-9cb6-4c9c8ad9a1f9",
+      "name": "Bestellung an Kunden anhängen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "570b99da-e734-43d1-861c-d2675c9bb045",
+      "name": "Neuen Kontakt anlegen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 1: Neukunde oder Bestandskunde (If)\n\nBei jeder Bestellung prüfen, ob der Kunde schon im CRM existiert.\n- **Nein** → Kontakt anlegen\n- **Ja** → Bestellung an bestehenden Kunden anhängen",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "7a7f332f-32be-472d-becd-c2279bac9743",
+      "name": "Note 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-01-neukunde`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"email\": \"max@mueller-gmbh.de\",\n      \"bestellnummer\": \"B-1001\",\n      \"betrag\": 1250\n    },\n    {\n      \"email\": \"neu@beispiel.de\",\n      \"bestellnummer\": \"B-1002\",\n      \"betrag\": 480\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "6c5e0f2b-d7a5-4bcb-ac47-d5031046274d",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**If:** `{{ $json.id }}` → *exists*\n\nAlternativen:\n- *equal to* (Mail = eingehende Mail), wenn die Suche unscharf ist\n- Boolean vorher berechnen, wenn die Regel komplex ist\n- Trefferzahl > 0, wenn eine Liste zurückkommt",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "c6ffc7ca-e4e3-457c-b3f4-e3716249d891",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nWir prüfen die **ID**, weil jeder echte Datensatz eine hat. Das beantwortet direkt die Frage *Gibt es den Kunden?*\n\n**Merksatz:** Existiert es? → exists · Ist es das Richtige? → equal to · Wie viele? → Number · Komplexe Regel? → Boolean benennen",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "2c9f5832-ed6d-4a84-b4f4-98dbf7dc166b",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nEine echte CRM-Suche gibt bei keinem Treffer **kein Item** aus → Workflow endet still.\n\n**Lösung:** Im Such-Node *Settings* → **Always Output Data** aktivieren.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "ada5ba9d-1abf-4e8b-a1e1-e522e434c8ec",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen einzeln": {
+      "main": [
+        [
+          {
+            "node": "CRM-Suche (simuliert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM-Suche (simuliert)": {
+      "main": [
+        [
+          {
+            "node": "Kunde gefunden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kunde gefunden?": {
+      "main": [
+        [
+          {
+            "node": "Bestellung an Kunden anhängen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Neuen Kontakt anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "email": "max@mueller-gmbh.de",
+                "bestellnummer": "B-1001",
+                "betrag": 1250
+              },
+              {
+                "email": "neu@beispiel.de",
+                "bestellnummer": "B-1002",
+                "betrag": 480
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "name": "Case 11 – Rate-Limit (Loop sinnvoll)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "case-11-loop",
+        "options": {}
+      },
+      "id": "94b76e8e-bd48-47c7-a472-6fbe78edd060",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7a53c823-fa2d-43eb-ada7-b238911e9160"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.daten",
+        "options": {}
+      },
+      "id": "c2d11edc-440e-4f27-873d-23dbe4d3aa7c",
+      "name": "Kunden einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "id": "2caeee13-59d5-46d5-ac5a-9d5732816aee",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "57866f71-937e-4b7c-ab1d-b4fe7d2e1efe",
+      "name": "KI personalisiert Mail",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c3b26df0-0458-4ebb-99f0-f63262d76de7",
+      "name": "Mail senden",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "85029f95-24d6-4c52-8515-5f6293a8b076",
+      "name": "Wait (Rate-Limit)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        100
+      ],
+      "webhookId": "899784c5-470b-458f-baf3-6086c932259f"
+    },
+    {
+      "parameters": {},
+      "id": "a2ca3603-5046-4a9e-b53d-e5a0f557675a",
+      "name": "Fertig",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Case 11: Rate-Limit (Loop sinnvoll)\n\nViele Kunden (hier 12) bekommen eine KI-personalisierte Mail. Die API erlaubt nur 20 Anfragen pro Minute.",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "a02d1ffc-22b7-44de-92e4-428be933bc95",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧪 Testen\n\n**Ohne Hoppscotch:** Einfach *Test workflow* klicken, der Webhook hat Beispieldaten angeheftet (📌).\n\n**Mit Hoppscotch:**\n1. Pin am Webhook entfernen\n2. *Test workflow* klicken (wartet auf Aufruf)\n3. `POST {n8n-URL}/webhook-test/case-11-loop`\n4. Body (JSON):\n```json\n{\n  \"daten\": [\n    {\n      \"kunde\": \"Kunde 1\",\n      \"email\": \"kunde1@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 2\",\n      \"email\": \"kunde2@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 3\",\n      \"email\": \"kunde3@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 4\",\n      \"email\": \"kunde4@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 5\",\n      \"email\": \"kunde5@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 6\",\n      \"email\": \"kunde6@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 7\",\n      \"email\": \"kunde7@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 8\",\n      \"email\": \"kunde8@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 9\",\n      \"email\": \"kunde9@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 10\",\n      \"email\": \"kunde10@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 11\",\n      \"email\": \"kunde11@beispiel.de\"\n    },\n    {\n      \"kunde\": \"Kunde 12\",\n      \"email\": \"kunde12@beispiel.de\"\n    }\n  ]\n}\n```",
+        "height": 520,
+        "width": 560,
+        "color": 7
+      },
+      "id": "faff8aa3-540c-4c12-b19b-3ba58e457944",
+      "name": "Note 8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ✅ Lösung\n\n**Loop Over Items** (Batch-Größe) → KI → Mail → **Wait** → zurück in den Loop.\n\nDemo: Batch 5, Wait 2 Sek.\nIn echt: Batch 20, Wait 60 Sek.",
+        "height": 340,
+        "width": 480,
+        "color": 5
+      },
+      "id": "e32beeeb-faad-4924-8a67-bc4690a9d875",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Erklärung\n\nHier ist der Loop **nötig**: Items werden portioniert und mit Pause verarbeitet.\n\nAusgänge des Loops:\n- **loop** → nächste Portion\n- **done** → alles erledigt\n\nAlternative: Batching-Option im HTTP-Request-Node.",
+        "height": 340,
+        "width": 480,
+        "color": 6
+      },
+      "id": "85c64666-c890-47b1-9379-1dd8f34d0589",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ Falle\n\nEin Wait-Node **ohne** Loop wartet nur einmal und schickt dann alle auf einmal.",
+        "height": 340,
+        "width": 420,
+        "color": 3
+      },
+      "id": "1dedcdb4-7bae-4793-92c4-dd7e39305ec0",
+      "name": "Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        -560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Kunden einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kunden einzeln": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Fertig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "KI personalisiert Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI personalisiert Mail": {
+      "main": [
+        [
+          {
+            "node": "Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail senden": {
+      "main": [
+        [
+          {
+            "node": "Wait (Rate-Limit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (Rate-Limit)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "daten": [
+              {
+                "kunde": "Kunde 1",
+                "email": "kunde1@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 2",
+                "email": "kunde2@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 3",
+                "email": "kunde3@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 4",
+                "email": "kunde4@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 5",
+                "email": "kunde5@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 6",
+                "email": "kunde6@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 7",
+                "email": "kunde7@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 8",
+                "email": "kunde8@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 9",
+                "email": "kunde9@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 10",
+                "email": "kunde10@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 11",
+                "email": "kunde11@beispiel.de"
+              },
+              {
+                "kunde": "Kunde 12",
+                "email": "kunde12@beispiel.de"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

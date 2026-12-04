@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>n8n Lerncenter</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;
+  --text:#e6e8ec;--muted:#9aa3b2;--accent:#ea4b71;--accent2:#ff8a65;
+  --ok:#3ecf8e;--warn:#f5b041;--bad:#ef5350;--info:#5aa9ff;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.55}
+a{color:var(--info)}
+code,pre{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+code{background:#262b36;padding:1px 6px;border-radius:5px}
+pre{background:#12151b;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;margin:8px 0}
+pre code{background:none;padding:0}
+.app{display:flex;min-height:100vh}
+aside{width:290px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);height:100vh;position:sticky;top:0;overflow-y:auto}
+.brand{padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.brand h1{font-size:19px;margin:0;display:flex;gap:8px;align-items:center}
+.brand h1 span{color:var(--accent)}
+.progress{margin-top:10px;height:6px;background:#262b36;border-radius:4px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .3s}
+.ptext{font-size:12px;color:var(--muted);margin-top:5px}
+nav{padding:8px 0 30px}
+.mod{padding:12px 18px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.nl{display:flex;align-items:center;gap:8px;padding:7px 18px;cursor:pointer;color:var(--text);font-size:14px;border-left:3px solid transparent}
+.nl:hover{background:var(--panel2)}
+.nl.active{background:var(--panel2);border-left-color:var(--accent)}
+.nl .chk{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+.nl.done .chk{background:var(--ok);border-color:var(--ok);color:#0f1115}
+.nl .tag{margin-left:auto;font-size:10px;color:var(--muted);background:#262b36;padding:1px 6px;border-radius:8px}
+main{flex:1;min-width:0;padding:28px 36px 80px;max-width:980px}
+.topbar{display:none}
+h2{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:16px 0}
+.card h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;background:#262b36;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.node.q{border:1.5px dashed var(--accent);color:var(--accent);font-weight:600}
+.node.trig{border-color:#5a4bd1}
+.arrow{color:var(--muted)}
+.btn{text-decoration:none;display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#0f1115}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{border-left:3px solid var(--warn);background:#221f16;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0}
+.sol{border-left:3px solid var(--ok);background:#14221c;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0}
+.trap{border-left:3px solid var(--bad);background:#241718;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0}
+.info{border-left:3px solid var(--info);background:#151d29;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0}
+.q{margin:14px 0}
+.q .qt{font-weight:600;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);cursor:pointer;font-size:14px;font-family:inherit}
+.opt:hover{border-color:var(--muted)}
+.opt.right{border-color:var(--ok);background:#14221c}
+.opt.wrong{border-color:var(--bad);background:#241718}
+.expl{font-size:14px;color:var(--muted);margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.simitem{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.simitem .lbl{flex:1 1 230px;font-size:14px}
+.simitem .lbl code{font-size:12px}
+.outbtn{padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-size:12.5px;font-family:inherit}
+.outbtn.sel{background:var(--info);border-color:var(--info);color:#0f1115;font-weight:600}
+.outbtn.right{background:var(--ok);border-color:var(--ok);color:#0f1115}
+.outbtn.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.outbtn.missed{border-color:var(--ok);border-style:dashed}
+.ordlist{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.orditem{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+.orditem .n{width:22px;height:22px;border-radius:50%;background:#262b36;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.orditem.picked{opacity:.4;cursor:default}
+.orditem.right{border-color:var(--ok)}
+.orditem.wrong{border-color:var(--bad)}
+.expr{width:100%;padding:9px 12px;background:#12151b;border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px}
+.res{font-size:13px;margin-top:6px}
+.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.tr{padding:12px 0;border-bottom:1px solid var(--line)}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer}
+.tile:hover{border-color:var(--muted)}
+.tile .t{font-weight:600;margin-bottom:4px}
+.tile .d{font-size:13px;color:var(--muted)}
+.tier{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.t1{background:#3a1d26;color:#ff8fab}.t2{background:#1d2a3a;color:#8fc3ff}.t3{background:#2a1d3a;color:#c79bff}.t4{background:#1d3a2c;color:#8fe0b5}
+@media (max-width:860px){
+  .app{display:block}
+  aside{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);transition:transform .25s;width:85%;max-width:320px}
+  aside.open{transform:none;box-shadow:0 0 40px #000a}
+  .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:10px 14px;border-bottom:1px solid var(--line);z-index:10}
+  main{padding:18px 16px 60px}
+  h2{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><button class="btn" id="menuBtn">☰</button><b>n8n <span style="color:var(--accent)">Lerncenter</span></b></div>
+<div class="app">
+  <aside id="side">
+    <div class="brand">
+      <h1>⚡ n8n <span>Lerncenter</span></h1>
+      <div class="progress"><div id="pbar"></div></div>
+      <div class="ptext" id="ptext"></div>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+/* =========================================================
+   INHALTE
+   ========================================================= */
+const MODULES = [
+  {id:"start", title:"Start"},
+  {id:"basis", title:"1 · Grundlagen"},
+  {id:"if", title:"2 · If – zwei Wege"},
+  {id:"switch", title:"3 · Switch – viele Wege"},
+  {id:"filter", title:"4 · Filter"},
+  {id:"merge", title:"5 · Merge"},
+  {id:"loop", title:"6 · Items & Loop"},
+  {id:"list", title:"7 · Listen: Split Out & Aggregate"},
+  {id:"kombi", title:"8 · Kombi-Cases"},
+  {id:"plus", title:"9 · Praxis-Module"},
+  {id:"projekt", title:"10 · Abschlussprojekt"}
+];
+
+const L = [];
+function add(o){ L.push(o); }
+
+/* ---------- START ---------- */
+add({id:"home", mod:"start", title:"Übersicht", noDone:true, render:"home"});
+add({id:"nodes", mod:"start", title:"Node-Auswahl (gefiltert)", noDone:true, render:"nodes"});
+add({id:"make", mod:"start", title:"Make → n8n Übersetzung", noDone:true, render:"make"});
+
+/* ---------- GRUNDLAGEN ---------- */
+add({id:"g1", mod:"basis", title:"Workflow, Nodes & Items", tag:"Basis",
+  intro:`<p>Ein <b>Workflow</b> ist eine Kette von <b>Nodes</b>. Jeder Workflow startet mit einem <b>Trigger</b>. Zwischen den Nodes fließen <b>Items</b>: Jedes Item ist ein JSON-Objekt, also ein Datensatz.</p>
+  <div class="flow"><span class="node trig">Trigger</span><span class="arrow">→</span><span class="node">Node A</span><span class="arrow">→</span><span class="node">Node B</span></div>
+  <pre><code>[
+  { "json": { "kunde": "Müller GmbH", "betrag": 1250 } },   ← Item 1
+  { "json": { "kunde": "Schmidt AG",  "betrag": 340 } }     ← Item 2
+]</code></pre>
+  <div class="info"><b>Das Wichtigste in n8n:</b> Jeder Node läuft automatisch <b>einmal pro Item</b>. Kommen 10 Items an, sendet ein Mail-Node 10 Mails. Du brauchst dafür keinen Loop (mehr dazu in Case 10).</div>
+  <p><b>Begriffe:</b></p>
+  <ul>
+    <li><b>Execution</b>: ein Durchlauf des Workflows. Unter <i>Executions</i> siehst du jeden Lauf mit seinen Daten.</li>
+    <li><b>Test workflow</b> oder <b>Execute step</b>: testen im Editor. <b>Active</b> (oder <i>Publish</i>): läuft produktiv.</li>
+    <li><b>Pin Data 📌</b>: Testdaten an einem Node festhalten, damit man nicht jedes Mal neu auslösen muss. Alle Lehrer-Cases nutzen das.</li>
+    <li><b>Sticky Note</b>: gelber Notizzettel auf der Arbeitsfläche</li>
+  </ul>`,
+  quiz:[
+    {q:"Ein Node bekommt 7 Items. Wie oft führt ein nachfolgender „Send Email“-Node aus?",o:["Einmal","7-mal","Nur wenn ein Loop davor ist"],a:1,e:"Jeder Node verarbeitet jedes Item, also 7 Mails."},
+    {q:"Wofür ist Pin Data (📌) da?",o:["Den Workflow aktivieren","Testdaten festhalten, damit man nicht jedes Mal neu auslösen muss","Credentials speichern"],a:1,e:"Gepinnte Daten werden beim Testen statt echter Daten verwendet."},
+    {q:"Was ist ein Item?",o:["Ein Node","Ein einzelner Datensatz (JSON-Objekt)","Ein ganzer Workflow"],a:1,e:"Items sind die Datensätze, die von Node zu Node wandern."}
+  ]});
+
+add({id:"g2", mod:"basis", title:"Expressions & Edit Fields", tag:"Trainer",
+  intro:`<p>Mit <b>Expressions</b> greifst du auf Daten zu. Sie stehen in <code>{{ }}</code> und sind im Grunde JavaScript.</p>
+  <table>
+  <tr><th>Expression</th><th>Bedeutung</th></tr>
+  <tr><td><code>{{ $json.betrag }}</code></td><td>Feld des aktuellen Items</td></tr>
+  <tr><td><code>{{ $json.kunde.name }}</code></td><td>verschachteltes Feld</td></tr>
+  <tr><td><code>{{ $json.positionen[0].artikel }}</code></td><td>erstes Element einer Liste</td></tr>
+  <tr><td><code>{{ $('Webhook').item.json.body }}</code></td><td>Daten aus einem <b>anderen</b> Node holen</td></tr>
+  <tr><td><code>{{ $now.toFormat('dd.MM.yyyy') }}</code></td><td>heutiges Datum</td></tr>
+  <tr><td><code>{{ $json.email.toLowerCase() }}</code></td><td>JavaScript-Methoden gehen direkt</td></tr>
+  </table>
+  <p><b>Edit Fields (Set)</b> ist der Node, um Felder neu anzulegen, umzubenennen oder umzurechnen. Er ist der wichtigste „Umbau“-Node. Mit <i>Include Other Input Fields</i> legst du fest, ob alte Felder erhalten bleiben.</p>
+  <div class="info">Tipp: Du kannst Felder aus dem Input-Panel einfach in ein Eingabefeld ziehen. n8n schreibt die Expression dann selbst.</div>`,
+  trainer:{
+    data:{kunde:{name:"Müller GmbH",email:"MAX@MUELLER-GMBH.DE"},betrag:1250,neukunde:false,positionen:[{artikel:"Schraube",menge:200},{artikel:"Dübel",menge:50}]},
+    tasks:[
+      {t:"Gib den Firmennamen aus.",want:"Müller GmbH",sol:"{{ $json.kunde.name }}"},
+      {t:"Gib die E-Mail in Kleinbuchstaben aus.",want:"max@mueller-gmbh.de",sol:"{{ $json.kunde.email.toLowerCase() }}"},
+      {t:"Wie viele Positionen hat die Bestellung?",want:2,sol:"{{ $json.positionen.length }}"},
+      {t:"Gib den Artikel der ersten Position aus.",want:"Schraube",sol:"{{ $json.positionen[0].artikel }}"},
+      {t:"Berechne den Betrag inkl. 19 % MwSt.",want:1487.5,sol:"{{ $json.betrag * 1.19 }}"},
+      {t:"Ist der Betrag größer als 1000? (true/false)",want:true,sol:"{{ $json.betrag > 1000 }}"},
+      {t:"Alle Artikel als Text, getrennt mit Komma und Leerzeichen.",want:"Schraube, Dübel",sol:"{{ $json.positionen.map(p => p.artikel).join(', ') }}"},
+      {t:"Gesamtmenge aller Positionen.",want:250,sol:"{{ $json.positionen.reduce((s, p) => s + p.menge, 0) }}"}
+    ]}});
+
+add({id:"g3", mod:"basis", title:"Trigger: Manual, Webhook, Schedule", tag:"Basis",
+  intro:`<table>
+  <tr><th>Trigger</th><th>Wann</th><th>Beispiel</th></tr>
+  <tr><td><b>Manual Trigger</b></td><td>per Klick, zum Testen</td><td>Lernen, Ausprobieren</td></tr>
+  <tr><td><b>Webhook</b></td><td>wenn eine URL aufgerufen wird (POST/GET)</td><td>Formular, Shop, alle Lehrer-Cases</td></tr>
+  <tr><td><b>Schedule Trigger</b></td><td>zeitgesteuert (Intervall oder Cron)</td><td>Event-Suche montags 7 Uhr, Wochenreport</td></tr>
+  <tr><td><b>App-Trigger</b></td><td>wenn in einer App etwas passiert</td><td>Google Drive „neue Datei“, Telegram „neue Nachricht“</td></tr>
+  <tr><td><b>Error Trigger</b></td><td>wenn ein anderer Workflow abstürzt</td><td>Fehler-Benachrichtigung</td></tr>
+  </table>
+  <h4>Webhook: Test-URL oder Produktiv-URL</h4>
+  <ul>
+    <li><code>/webhook-test/…</code> funktioniert nur, solange du im Editor „Test workflow“ geklickt hast (genau ein Aufruf).</li>
+    <li><code>/webhook/…</code> funktioniert nur, wenn der Workflow <b>aktiv</b> ist.</li>
+    <li>Bei dir lokal: Von außen ist das nur über deinen Cloudflare-Tunnel erreichbar. Die Adresse ändert sich bei jedem Start.</li>
+  </ul>
+  <h4>Schedule: auf die Zeitzone achten</h4>
+  <p>Stell in den <b>Workflow-Settings</b> die Zeitzone auf <code>Europe/Berlin</code>. Sonst läuft „7 Uhr“ eventuell in UTC. Lokal gilt außerdem: Der Mac muss an sein, sonst fällt der Lauf aus.</p>
+  <p>Cron-Beispiel: <code>0 7 * * 1</code> heißt jeden Montag um 07:00.</p>`,
+  quiz:[
+    {q:"Du rufst /webhook-test/case-01 auf, aber nichts passiert. Häufigster Grund?",o:["Der Workflow ist nicht aktiv","Du hast vorher nicht „Test workflow“ geklickt","Der Body ist zu groß"],a:1,e:"Die Test-URL lauscht nur nach dem Klick auf „Test workflow“, und zwar für genau einen Aufruf."},
+    {q:"Was bedeutet der Cron-Ausdruck 0 7 * * 1?",o:["Täglich um 7:01","Jeden Montag um 7:00","Am 1. jedes Monats um 7:00"],a:1,e:"Die Felder lauten Minute Stunde Tag Monat Wochentag. 1 = Montag."},
+    {q:"Welcher Trigger passt für einen Wochenreport jeden Montag?",o:["Webhook","Schedule Trigger","Manual Trigger"],a:1,e:"Zeitgesteuert heißt Schedule. In Case 15 steht deshalb: in echt Schedule statt Webhook."}
+  ]});
+
+/* ---------- LEHRER-CASES ---------- */
+add({id:"c01", mod:"if", title:"Case 01 · Neukunde oder Bestandskunde", tag:"If", file:"case01_neukunde.json",
+  task:"Bei jeder Bestellung soll geprüft werden, ob der Kunde schon im CRM existiert. <b>Nein</b> → Kontakt anlegen. <b>Ja</b> → Bestellung an den bestehenden Kunden anhängen.",
+  flow:["Webhook","Split Out","CRM-Suche","?","Anhängen / Neu anlegen"],
+  testdata:`max@mueller-gmbh.de · B-1001 · 1250 €  (im CRM)
+neu@beispiel.de     · B-1002 ·  480 €  (nicht im CRM)`,
+  tips:["Es gibt genau zwei Wege (Ja/Nein). Welcher Node hat genau zwei Ausgänge?",
+        "Schau dir den Output der CRM-Suche an: Welches Feld gibt es nur, wenn der Kunde gefunden wurde?"],
+  solution:`<b>If-Node</b> mit der Bedingung <code>{{ $json.id }}</code> → <i>String → exists</i>.<br>True → anhängen, False → neu anlegen.`,
+  explain:`Die <b>ID</b> wird geprüft, weil jeder echte Datensatz eine hat. Das beantwortet direkt die Frage „Gibt es den Kunden?“.<br><br>
+  <b>Merksatz:</b> Existiert es? → <i>exists</i> · Ist es das Richtige? → <i>equal to</i> · Wie viele? → <i>Number</i> · Komplexe Regel? → vorher ein Boolean-Feld berechnen und benennen.`,
+  trap:`Eine <b>echte</b> CRM-Suche gibt bei keinem Treffer <b>gar kein Item</b> aus. Dann endet der Workflow still, und der Neukunde wird nie angelegt.<br><b>Lösung:</b> Im Such-Node unter <i>Settings</i> → <b>Always Output Data</b> einschalten.`,
+  sim:{outputs:["true → Bestellung anhängen","false → Neuen Kontakt anlegen"],items:[
+    {l:"<code>max@mueller-gmbh.de</code> → CRM liefert <code>id: C-1001</code>",a:[0]},
+    {l:"<code>neu@beispiel.de</code> → CRM liefert kein <code>id</code>",a:[1]}]},
+  quiz:[{q:"Eine echte CRM-Suche findet niemanden. Was passiert ohne „Always Output Data“?",o:["Das Item geht in den false-Zweig","Es kommt kein Item raus, der Workflow endet still","Der Workflow bricht mit Fehler ab"],a:1,e:"Kein Treffer bedeutet 0 Items, und 0 Items heißt: Kein nachfolgender Node läuft."}]});
+
+add({id:"c02", mod:"if", title:"Case 02 · Pflichtfeld fehlt", tag:"If", file:"case02_pflichtfeld.json",
+  task:"Fehlt im Kontaktformular die Telefonnummer, bekommt der Interessent eine Mail mit der Bitte um seine Nummer. Ist sie da, geht der Lead an den Vertrieb.",
+  flow:["Webhook","Split Out","?","Mail / Vertrieb"],
+  testdata:`Lisa Weber  · telefon: "0721 123456"
+Tom Klein   · telefon: ""
+Eva Roth    · (kein Feld telefon)`,
+  tips:["Schau genau auf Tom und Eva: Beide haben keine Nummer, aber auf unterschiedliche Weise.",
+        "Eine Bedingung reicht nicht. Wie verknüpfst du zwei Bedingungen so, dass <b>eine</b> von beiden genügt?"],
+  solution:`<b>If</b> mit Verknüpfung <b>OR</b>:<br>• <code>{{ $json.telefon }}</code> → <i>is empty</i><br>• <code>{{ $json.telefon }}</code> → <i>does not exist</i>`,
+  explain:`„Leer“ (<code>""</code>), „nicht vorhanden“ und „ungültig“ sind <b>drei verschiedene Fälle</b>. Nur mit OR werden beide Fehlerfälle erkannt.<br><br>Erweiterung: Eine Regex wie <code>^[+0-9 /-]{6,}$</code> prüft zusätzlich, ob die Nummer brauchbar ist.`,
+  trap:`Wer nur <i>is empty</i> prüft, lässt Eva (Feld fehlt komplett) je nach Einstellung durchrutschen. Sie landet dann beim Vertrieb, obwohl die Nummer fehlt.`,
+  sim:{outputs:["true → Mail: Bitte um Nummer","false → Lead an Vertrieb"],items:[
+    {l:"Lisa · <code>telefon: \"0721 123456\"</code>",a:[1]},
+    {l:"Tom · <code>telefon: \"\"</code>",a:[0]},
+    {l:"Eva · <i>kein Feld telefon</i>",a:[0]}]},
+  quiz:[{q:"Warum AND statt OR hier falsch wäre:",o:["Ein Feld kann nicht gleichzeitig leer sein und nicht existieren, also wäre die Bedingung nie wahr","AND ist langsamer","AND gibt es im If-Node nicht"],a:0,e:"Mit AND müssten beide Bedingungen gleichzeitig stimmen. Das passiert hier nie."}]});
+
+add({id:"c03", mod:"switch", title:"Case 03 · Support-Tickets nach Thema", tag:"Switch", file:"case03_tickets.json",
+  task:"Tickets mit „Rechnung“ gehen an die Buchhaltung, „Lieferung“ ans Lager, „Reklamation“ an Qualität, alles andere an den Support.",
+  flow:["Webhook","Split Out","?","Buchhaltung / Lager / Qualität / Support"],
+  testdata:`"AW: Rechnung 4711 falsch"
+"Lieferung noch nicht da"
+"Reklamation Gehäuse defekt"
+"Frage zu Öffnungszeiten"`,
+  tips:["Mehr als zwei Wege. Mit If bräuchtest du drei verschachtelte Nodes. Welcher Node kann mehrere Ausgänge?",
+        "Schau dir den ersten Betreff an: „AW: Rechnung 4711 …“. Würde <i>equal to</i> „Rechnung“ greifen?",
+        "Was passiert mit „Frage zu Öffnungszeiten“? Dafür gibt es eine Option im Switch."],
+  solution:`<b>Switch</b> (Mode: Rules) auf <code>{{ $json.betreff }}</code> → <i>contains</i>:<br>1. Rechnung · 2. Lieferung · 3. Reklamation<br>+ Options → <b>Fallback Output: Extra Output</b>`,
+  explain:`Mehr als zwei Wege → Switch.<br><i>contains</i> statt <i>equal to</i>, weil Betreffs wie „AW: Rechnung 4711“ sonst durchfallen.<br><br>Diskussionsfrage: Was passiert mit „Rechnung zur Reklamation“? Die <b>Reihenfolge der Regeln</b> entscheidet, denn der Switch nimmt standardmäßig den ersten Treffer.`,
+  trap:`Ohne aktivierten Fallback verschwinden Tickets, die keine Regel treffen, spurlos (hier: „Öffnungszeiten“).`,
+  sim:{outputs:["Rechnung","Lieferung","Reklamation","Fallback"],items:[
+    {l:"AW: Rechnung 4711 falsch",a:[0]},{l:"Lieferung noch nicht da",a:[1]},
+    {l:"Reklamation Gehäuse defekt",a:[2]},{l:"Frage zu Öffnungszeiten",a:[3]},
+    {l:"<i>Bonus:</i> Rechnung zur Reklamation",a:[0]}]},
+  quiz:[{q:"Wohin geht „Rechnung zur Reklamation“ bei Standard-Einstellungen?",o:["Nur Buchhaltung (erste passende Regel)","Buchhaltung und Qualität","Fallback"],a:0,e:"Der Switch stoppt beim ersten Treffer, solange „Send data to all matching outputs“ aus ist (siehe Case 05)."}]});
+
+add({id:"c04", mod:"switch", title:"Case 04 · Priorität nach Auftragswert", tag:"Switch", file:"case04_prioritaet.json",
+  task:"Unter 1.000 € normal bearbeiten, von 1.000 bis 10.000 € den Vertrieb informieren, über 10.000 € zusätzlich die Geschäftsführung.",
+  flow:["Webhook","Split Out","?","GF+Vertrieb / Vertrieb / Normal"],
+  testdata:`A-1 ·    450 €
+A-2 ·  4.800 €
+A-3 · 10.000 €   ← Grenzfall!
+A-4 · 25.000 €`,
+  tips:["Es geht um Zahlenvergleiche. Wähle beim Operator den Typ <i>Number</i>, nicht <i>String</i>.",
+        "Der Switch stoppt beim ersten Treffer. Welche Grenze muss daher <b>zuerst</b> geprüft werden?"],
+  solution:`<b>Switch</b> mit Number-Regeln:<br>1. <code>betrag</code> &gt; 10000 → GF + Vertrieb<br>2. <code>betrag</code> &gt;= 1000 → Vertrieb<br>3. Fallback → normal`,
+  explain:`<b>Größte Grenze zuerst</b>, weil der Switch beim ersten Treffer stoppt. Stünde „&gt;= 1000“ oben, landete auch A-4 nur beim Vertrieb.<br><br>A-3 mit genau 10.000 € landet beim Vertrieb. Ob das gewollt ist, entscheidet der Fachbereich, nicht die Technik.`,
+  trap:`Kommt der Betrag als Text („1.250,00“), schlägt der Zahlenvergleich fehl. Vorher umwandeln, z. B. mit <code>{{ parseFloat($json.betrag.replace('.', '').replace(',', '.')) }}</code>.`,
+  sim:{outputs:["> 10.000 → GF + Vertrieb","1.000–10.000 → Vertrieb","Fallback → normal"],items:[
+    {l:"A-1 · 450 €",a:[2]},{l:"A-2 · 4.800 €",a:[1]},{l:"A-3 · 10.000 €",a:[1]},{l:"A-4 · 25.000 €",a:[0]}]},
+  quiz:[{q:"Die Regeln stehen vertauscht (zuerst >= 1000, dann > 10000). Wohin geht A-4 (25.000 €)?",o:["GF + Vertrieb","Nur Vertrieb","Fallback"],a:1,e:"25.000 ist auch >= 1000. Die erste Regel greift, danach wird nichts mehr geprüft."}]});
+
+add({id:"c05", mod:"switch", title:"Case 05 · Mehrere Regeln treffen zu", tag:"Switch", file:"case05_mehrere-treffer.json",
+  task:"Ein Großauftrag über 10.000 € von einem Neukunden soll an die GF <b>und</b> ans Onboarding gehen.",
+  flow:["Webhook","Split Out","?","GF / Onboarding / Nichts"],
+  testdata:`A-10 · 15.000 € · neukunde: true
+A-11 · 15.000 € · neukunde: false
+A-12 ·    800 € · neukunde: true`,
+  tips:["Ein Item soll in <b>zwei</b> Ausgänge gleichzeitig. Was macht der Switch standardmäßig beim ersten Treffer?",
+        "Schau in die <i>Options</i> des Switch-Nodes."],
+  solution:`<b>Switch</b> mit Option <b>„Send data to all matching outputs“</b> aktiviert.<br>Regel 1: <code>betrag</code> &gt; 10000 · Regel 2: <code>neukunde</code> is true (Boolean).<br><br>Alternative: zwei If-Nodes parallel am selben Vorgänger.`,
+  explain:`Standardmäßig nimmt der Switch <b>nur den ersten Treffer</b>. Das passt bei Preisstufen (Case 04), aber nicht bei Benachrichtigungen.<br>Test: A-10 muss in <b>beiden</b> Ausgängen ankommen. Schalte die Option kurz aus und teste nochmal, dann siehst du den Unterschied.`,
+  trap:`Ohne die Option erfährt das Onboarding nie von A-10.`,
+  sim:{multi:true,outputs:["Großauftrag → GF","Neukunde → Onboarding","Fallback → nichts"],items:[
+    {l:"A-10 · 15.000 € · neukunde: true",a:[0,1]},{l:"A-11 · 15.000 € · neukunde: false",a:[0]},{l:"A-12 · 800 € · neukunde: true",a:[1]}]},
+  quiz:[{q:"Wann ist „nur erster Treffer“ (Standard) richtig?",o:["Bei Stufen, die sich gegenseitig ausschließen (z. B. Preisstufen)","Bei Benachrichtigungen an mehrere Abteilungen","Nie"],a:0,e:"Stufen schließen sich aus: Ein Auftrag hat genau eine Stufe."}]});
+
+add({id:"c06", mod:"filter", title:"Case 06 · Firmen-Mails filtern", tag:"Filter", file:"case06_filter.json",
+  task:"Von den Newsletter-Anmeldungen sollen nur die mit Firmen-Mail (kein gmail, web.de usw.) ins CRM.",
+  flow:["Webhook","Split Out","?","Ins CRM"],
+  testdata:`info@mueller-gmbh.de
+peter123@gmail.com
+s.schmidt@schmidt-ag.de
+hans@web.de
+lisa@gmx.de`,
+  tips:["Was passiert mit den aussortierten Anmeldungen? Brauchen sie einen eigenen Weg?",
+        "Wenn es keinen Sonst-Weg gibt: Welcher Node lässt nur passende Items durch und hat nur <b>einen</b> Ausgang?",
+        "Viele „darf nicht enthalten“-Bedingungen: AND oder OR?"],
+  solution:`<b>Filter</b> mit <b>AND</b>:<br><code>{{ $json.email }}</code> <i>does not contain</i> gmail · web.de · gmx · t-online · yahoo · outlook · hotmail`,
+  explain:`Mit den aussortierten Anmeldungen passiert <b>nichts</b> → Filter.<br>Sollen die anderen eine andere Mail bekommen → <b>If</b>.<br><br><b>Kernfrage: Gibt es einen Sonst-Weg?</b><br><br>Diskussion: Blacklist (Freemailer raus) oder Whitelist (nur bekannte Kundendomains)?`,
+  trap:`Der Filter wirft Items <b>still</b> raus. Später sieht niemand, wie viele es waren. Für Nachvollziehbarkeit ist manchmal If mit einem Log-Zweig besser.`,
+  sim:{outputs:["bleibt → ins CRM","wird rausgefiltert"],items:[
+    {l:"info@mueller-gmbh.de",a:[0]},{l:"peter123@gmail.com",a:[1]},{l:"s.schmidt@schmidt-ag.de",a:[0]},{l:"hans@web.de",a:[1]},{l:"lisa@gmx.de",a:[1]}]},
+  quiz:[{q:"Abgelehnte Anmeldungen sollen eine freundliche Absage-Mail bekommen. Welcher Node?",o:["Filter","If","Merge"],a:1,e:"Jetzt gibt es einen Sonst-Weg, also If."}]});
+
+add({id:"c07", mod:"merge", title:"Case 07 · Daten anreichern", tag:"Merge", file:"case07_anreichern.json",
+  task:"Bestellungen kommen aus dem Shop, Kundendaten (Firma, Branche) aus dem CRM. Für den Report soll beides in <b>einer</b> Zeile stehen.",
+  flow:["Webhook","Split Out ×2","?","Report-Zeile"],
+  testdata:`Bestellungen: B-1 (K-1) · B-2 (K-2) · B-3 (K-9)
+CRM:          K-1 Müller GmbH/Bau · K-2 Schmidt AG/Handel
+              (K-9 gibt es nicht!)`,
+  tips:["Zwei Datenquellen sollen zu einer werden. Welcher Node hat zwei Eingänge?",
+        "Über welches Feld gehören eine Bestellung und ein Kunde zusammen?",
+        "Spiel mit der Output-Option. Was passiert mit B-3?"],
+  solution:`<b>Merge</b><br>• Mode: <i>Combine</i><br>• Combine by: <i>Matching Fields</i> → <code>kundennummer</code><br>• Output: <i>Keep Everything</i> (zum Testen)`,
+  explain:`Merge verbindet zwei Quellen über ein gemeinsames Feld, wie ein <b>SVERWEIS</b> in Excel.<br><br>B-3 hat Kunde K-9, den es im CRM nicht gibt:<br>• <i>Keep Matches</i> → B-3 verschwindet<br>• <i>Enrich Input 1</i> → B-3 bleibt, nur ohne Firma`,
+  trap:`<i>Combine by Position</i> ist gefährlich, wenn die Reihenfolge nicht garantiert gleich ist. Dann bekommt Bestellung 1 die Firma von Kunde 2.`,
+  quiz:[
+    {q:"Output „Keep Matches“: Wie viele Report-Zeilen kommen raus?",o:["2","3","5"],a:0,e:"Nur B-1 und B-2 haben einen Partner im CRM."},
+    {q:"Du willst ALLE Bestellungen behalten, ergänzt um Firmendaten, wo vorhanden. Welche Option?",o:["Keep Matches","Enrich Input 1","Keep Non-Matches"],a:1,e:"Enrich Input 1 behält jedes Item aus Eingang 1 und ergänzt Daten aus Eingang 2, wo es passt."}]});
+
+add({id:"c08", mod:"merge", title:"Case 08 · Unbezahlte Aufträge finden", tag:"Merge", file:"case08_abgleich.json",
+  task:"Es gibt eine Liste aller Aufträge und eine Liste aller Zahlungen. Welche Aufträge sind unbezahlt? Diese sollen eine Zahlungserinnerung bekommen.",
+  flow:["Webhook","Aufträge + Zahlungen","?","Zahlungserinnerung"],
+  testdata:`Aufträge:  A-1 · A-2 · A-3 · A-4
+Zahlungen: A-1 · A-3`,
+  tips:["Merge kann nicht nur zusammenführen. Du suchst hier die Aufträge, die <b>keinen</b> Partner haben.",
+        "Welche Output-Option liefert die Nicht-Treffer? Und aus welchem Eingang sollen die Daten kommen?"],
+  solution:`<b>Merge</b><br>• Mode: <i>Combine</i> · Match: <code>auftragsnummer</code><br>• Output: <b>Keep Non-Matches</b>, Daten aus <b>Input 1</b><br><br>Alternative: <b>Compare Datasets</b>-Node`,
+  explain:`Merge kann auch <b>abgleichen</b>. Ergebnis: A-2 und A-4.<br><br>Compare Datasets liefert direkt vier Ausgänge (nur in A, nur in B, gleich, verschieden).<br><b>Lernpunkt:</b> Oft gibt es einen spezialisierten Node.`,
+  trap:`Wer „Daten aus Input 2“ wählt, bekommt nichts zurück. Die unbezahlten Aufträge stecken nur in Input 1.`,
+  quiz:[{q:"Welche Aufträge kommen beim Abgleich heraus?",o:["A-1 und A-3","A-2 und A-4","Alle vier"],a:1,e:"A-1 und A-3 stehen in den Zahlungen. Übrig bleiben A-2 und A-4."}]});
+
+add({id:"c09", mod:"merge", title:"Case 09 · Zweige wieder vereinen", tag:"Merge-Falle", file:"case09_zweige.json",
+  task:"Nach dem Switch aus Case 04 soll <b>jeder</b> Auftrag ins Google Sheet geloggt werden, egal welcher Zweig.<br><b>Übung:</b> Bau es erst selbst mit einem Merge nach dem Switch und vergleiche dann mit der Lösung.",
+  flow:["Webhook","Split Out","?","Switch (Wert)","GF / Vertrieb / Normal"],
+  testdata:`A-1 ·    450 €
+A-2 · 25.000 €
+(kein Auftrag zwischen 1.000 und 10.000 €!)`,
+  tips:["Bau es zuerst mit Merge nach den Zweigen und teste. Kommt etwas im Sheet an?",
+        "Muss das Loggen wirklich <b>nach</b> der Verzweigung passieren?"],
+  solution:`Den <b>Sheet-Node vor den Switch</b> setzen: erst loggen, dann verzweigen.<br><br>Alternativen: Sheet-Node an jeden Zweig hängen, oder Merge (Append) nach den Zweigen (mit Vorsicht).`,
+  explain:`Manchmal hilft es mehr, die <b>Reihenfolge umzustellen</b>, als einen Node hinzuzufügen.<br>In den Testdaten liegt kein Auftrag zwischen 1.000 und 10.000 €. Der mittlere Zweig bleibt leer, und genau hier macht ein Merge Probleme.`,
+  trap:`<b>Ein Merge wartet auf seine Eingänge.</b> Läuft ein Zweig leer, kommt am Merge im Zweifel nichts an.`,
+  quiz:[{q:"Welche Lösung ist am robustesten?",o:["Merge mit 3 Eingängen nach dem Switch","Logging vor dem Switch","Ein Loop um den Switch"],a:1,e:"Vor der Verzweigung laufen alle Items durch. Es kann kein Zweig leer sein."}]});
+
+add({id:"c10", mod:"loop", title:"Case 10 · 50 Slack-Nachrichten (kein Loop!)", tag:"Items", file:"case10_kein-loop.json",
+  task:"Neue Leads (hier 10 statt 50) sollen jeweils eine Slack-Nachricht auslösen.",
+  flow:["Webhook","Split Out","?"],
+  testdata:`Lead 1 … Lead 10`,
+  tips:["Erinnere dich an Lektion 1: Wie oft läuft ein Node bei 10 Items?",
+        "Brauchst du wirklich „Loop Over Items“?"],
+  solution:`Den <b>Slack-Node direkt</b> anhängen, <b>ohne Loop</b>.`,
+  explain:`In n8n läuft jeder Node <b>automatisch für jedes Item</b>. 10 Items bedeuten 10 Ausführungen. Im Output des Slack-Nodes steht dann <i>10 items</i>.<br><br>Das ist der <b>wichtigste Aha-Moment für Umsteiger von Make</b>, die sonst unnötige Loops bauen.`,
+  trap:`Ein Loop Over Items macht den Workflow hier nur komplizierter, ohne Nutzen.`,
+  quiz:[{q:"Split Out liefert 10 Items. Der Slack-Node direkt danach sendet …",o:["1 Nachricht","10 Nachrichten","0 Nachrichten ohne Loop"],a:1,e:"Ein Item ergibt eine Ausführung."}]});
+
+add({id:"c11", mod:"loop", title:"Case 11 · Rate-Limit (Loop sinnvoll)", tag:"Loop", file:"case11_loop.json",
+  task:"12 Kunden bekommen eine KI-personalisierte Mail. Die KI-API erlaubt aber nur 20 Anfragen pro Minute.",
+  flow:["Webhook","Split Out","?","KI","Mail","?"],
+  testdata:`Kunde 1 … Kunde 12`,
+  tips:["Ohne Bremse feuert n8n alle 12 Anfragen fast gleichzeitig ab. Was brauchst du, damit Portionen mit Pause entstehen?",
+        "Ein Node teilt in Portionen auf, ein anderer wartet. Wie hängen sie zusammen?"],
+  solution:`<b>Loop Over Items</b> (Batch Size) → KI → Mail → <b>Wait</b> → zurück in den Loop.<br>Demo: Batch 5, Wait 2 Sek. · In echt: Batch 20, Wait 60 Sek.`,
+  explain:`Hier ist der Loop <b>nötig</b>: Die Items werden portioniert und mit Pause verarbeitet.<br>Ausgänge des Loops:<br>• <b>loop</b> → nächste Portion verarbeiten<br>• <b>done</b> → alles erledigt<br><br>Alternative: die Batching-Option im HTTP-Request-Node. Das ist auch für dein Groq-Limit nützlich.`,
+  trap:`Ein Wait-Node <b>ohne</b> Loop wartet nur einmal und schickt dann alle Items auf einmal.`,
+  quiz:[{q:"Welcher Loop-Ausgang führt zur KI?",o:["done","loop","beide"],a:1,e:"„loop“ gibt die jeweils nächste Portion aus. „done“ feuert erst am Ende."},
+        {q:"Wann brauchst du in n8n überhaupt einen Loop?",o:["Bei jeder Liste","Bei Rate-Limits/Pausen oder wenn ein Node nur das erste Item verarbeitet","Nie"],a:1,e:"Normalerweise erledigt n8n die Wiederholung selbst."}]});
+
+add({id:"c12", mod:"list", title:"Case 12 · Positionen einer Bestellung", tag:"Split Out", file:"case12_split-out.json",
+  task:"Eine Bestellung enthält 4 Artikel. Für jeden Artikel soll der Lagerbestand reduziert werden.",
+  flow:["Webhook","Bestellung","?","Lager reduzieren"],
+  testdata:`B-500 · Müller GmbH
+  positionen: [Schraube M8 ×200, Dübel 10mm ×200, Winkel 90° ×40, Bohrer 8mm ×2]`,
+  tips:["Die Artikel stecken als <b>Liste in einem Item</b>. Der Lager-Node bräuchte aber 4 Items.",
+        "Nach dem Aufteilen weiß der Artikel nicht mehr, zu welcher Bestellung er gehört. Welche Option hilft?"],
+  solution:`<b>Split Out</b> auf das Feld <code>positionen</code> → Lager-Update.<br>Option <b>Include: Selected Other Fields</b> → <code>bestellnummer</code>.`,
+  explain:`Split Out macht aus der Liste 4 Items. Danach läuft der Lager-Node automatisch 4-mal.<br>In Make entspricht das dem <b>Iterator</b>.`,
+  trap:`Kein Code-Node mit for-Schleife nötig.`,
+  quiz:[{q:"1 Bestellung mit 4 Positionen geht durch Split Out. Wie viele Items kommen raus?",o:["1","4","5"],a:1,e:"Jede Position wird ein eigenes Item."}]});
+
+add({id:"c13", mod:"list", title:"Case 13 · Eine Nachricht statt vieler", tag:"Aggregate", file:"case13_aggregate.json",
+  task:"Alle heute eingegangenen Aufträge sollen als <b>eine</b> Slack-Nachricht kommen, nicht als viele einzelne.",
+  flow:["Webhook","Split Out","?","Text bauen","1 Slack-Nachricht"],
+  testdata:`A-1 Müller 1.200 € · A-2 Schmidt 340 € · A-3 Bauer 780 € · A-4 Klein 95 €`,
+  tips:["Genau das Gegenteil von Split Out.",
+        "Danach steckt alles in einem Feld <code>data</code>. Wie baust du daraus mit <code>.map()</code> und <code>.join()</code> einen Text?"],
+  solution:`<b>Aggregate</b> (All Item Data) → <b>Edit Fields</b> mit<br><code>Heute {{ $json.data.length }} Aufträge:<br>{{ $json.data.map(a =&gt; '• ' + a.auftrag + ' – ' + a.kunde + ' – ' + a.betrag + ' €').join('\\n') }}</code><br>→ Slack. Wenn nur Summen gebraucht werden: <b>Summarize</b>.`,
+  explain:`Aggregate ist das Gegenstück zu Split Out. Es bündelt viele Items zu einer Liste (<code>data</code>). In Make heißt das <b>Array Aggregator</b>.<br><b>Faustregel:</b> Einzelzeilen sehen → Aggregate. Nur Kennzahlen → Summarize.`,
+  trap:`Ohne Aggregate verschickt der Slack-Node 4 einzelne Nachrichten (siehe Case 10).`,
+  quiz:[{q:"Du willst nur „Gesamtumsatz heute: 2.415 €“. Welcher Node?",o:["Aggregate","Summarize","Split Out"],a:1,e:"Nur Kennzahlen (Summe, Anzahl, Durchschnitt) → Summarize."}]});
+
+add({id:"c14", mod:"kombi", title:"Case 14 · Bestellungseingang komplett", tag:"Kombi", file:"case14_bestellungseingang.json",
+  task:"Bestellungen kommen per Webhook. Testbestellungen (Mail enthält „@test“) werden ignoriert, Neukunden angelegt, je nach Wert unterschiedliche Personen informiert. Alles wird geloggt.",
+  flow:["Webhook","?","?","?","?","?","?"],
+  testdata:`max@mueller-gmbh.de · 15.000 € (Bestandskunde)
+neu@firma-x.de      ·  2.500 € (neu)
+dev@test.de         ·     99 € (Test!)
+anna@schmidt-ag.de  ·    300 € (Bestandskunde)`,
+  tips:["Zerleg die Aufgabe in Fragen: Was fliegt raus (ohne Sonst-Weg)? Was hat zwei Wege? Was hat Stufen?",
+        "Denk an Case 09: Wann muss geloggt werden, damit kein Zweig vergessen wird?"],
+  solution:`Split Out → <b>Filter</b> (keine @test) → <b>Sheet loggen</b> → CRM-Suche → <b>If</b> (Neukunde?) → <b>Merge</b> → <b>Switch</b> (Wert)`,
+  explain:`Kombiniert: Filter (kein Sonst-Weg), If (2 Wege), Merge (vereinen), Switch (Stufen).<br>Das Logging kommt bewusst <b>früh</b>, damit kein Zweig vergessen wird.<br><br><b>Checkliste für jede Lösung:</b> Grenzfälle bedacht? Regel nur an einer Stelle? Geht nichts still verloren? Verständliche Node-Namen?`,
+  trap:`Merge (Append) wartet auf beide Zweige. In den Testdaten sind beide befüllt. Was passiert, wenn nur Neukunden kommen?`,
+  order:["Split Out (Bestellungen einzeln)","Filter (keine Testbestellungen)","Ins Sheet loggen","CRM-Suche","If (Neukunde?)","Merge (zusammenführen)","Switch (Wert-Stufe)"],
+  sim:{outputs:["rausgefiltert","Neukunde → anlegen","Bestandskunde → anhängen"],items:[
+    {l:"max@mueller-gmbh.de · 15.000 €",a:[2]},{l:"neu@firma-x.de · 2.500 €",a:[1]},{l:"dev@test.de · 99 €",a:[0]},{l:"anna@schmidt-ag.de · 300 €",a:[2]}]}});
+
+add({id:"c15", mod:"kombi", title:"Case 15 · Wochenreport Top-Kunden", tag:"Kombi", file:"case15_wochenreport.json",
+  task:"Jeden Montag bekommt die GF eine Mail mit dem Umsatz der letzten Woche pro Kunde, beschränkt auf die Top 5. (In echt mit Schedule Trigger statt Webhook.)",
+  flow:["Webhook","Split Out","?","?","?","?","Mail an GF"],
+  testdata:`11 Umsätze von 8 Kunden, z. B. Müller 1.200 + 4.800, Schmidt 340 + 2.100 …`,
+  tips:["Erst pro Kunde summieren, wie bei einer Pivot-Tabelle.",
+        "Typische Report-Kette: verdichten → ordnen → begrenzen → bündeln."],
+  solution:`<b>Summarize</b> (Summe <code>betrag</code>, gruppiert nach <code>kunde</code>) → <b>Sort</b> (<code>sum_betrag</code> absteigend) → <b>Limit</b> (5) → <b>Aggregate</b> → Mail`,
+  explain:`Summarize funktioniert wie eine Pivot-Tabelle. Das Ergebnisfeld heißt <code>sum_betrag</code>.`,
+  trap:`Die Reihenfolge zählt: <b>Limit vor Sort</b> liefert irgendwelche 5 Kunden statt der Top 5.`,
+  order:["Summarize (Umsatz pro Kunde)","Sort (absteigend)","Limit (5)","Aggregate (bündeln)","Mail an GF"],
+  quiz:[{q:"Wer ist Kunde Nr. 1? (Müller 1.200+4.800 · Weber 3.300+400 · Bauer 780+1.900 · Schmidt 340+2.100)",o:["Weber & Co","Müller GmbH","Bauer KG"],a:1,e:"Müller kommt auf 6.000 €, Weber auf 3.700 €."}]});
+
+add({id:"c16", mod:"kombi", title:"Case 16 · Lagerwarnung", tag:"Kombi", file:"case16_lagerwarnung.json",
+  task:"Fällt der Bestand eines Artikels unter den Mindestbestand, geht automatisch eine Bestellmail raus, wenn ein Lieferant hinterlegt ist. Ohne Lieferant bekommt der Einkauf einen Hinweis. Am Ende gibt es eine Übersicht aller kritischen Artikel.",
+  flow:["Webhook","Split Out","?","?","Bestellmail / Hinweis","?","?","Übersichtsmail"],
+  testdata:`Schraube M8     ·  50 / min 500 · Würth
+Dübel 10mm      · 900 / min 300 · Fischer
+Spezialwinkel   ·   3 / min  20 · (kein Lieferant)
+Bohrer 8mm      ·  12 / min  10 · Bosch`,
+  tips:["Erst raus, was unkritisch ist. Hier wird ein Feld mit einem <b>anderen Feld</b> verglichen, nicht mit einer festen Zahl.",
+        "Danach zwei Wege, dann zusammenführen und bündeln."],
+  solution:`<b>Filter</b> (<code>{{ $json.bestand }}</code> &lt; <code>{{ $json.mindestbestand }}</code>) → <b>If</b> (<code>lieferant</code> exists) → Bestellmail / Hinweis → <b>Merge</b> → <b>Aggregate</b> → Übersichtsmail`,
+  explain:`Erst raus, was unkritisch ist (Filter), dann verzweigen (If), dann zusammenführen und bündeln.<br>Kritisch sind die Schraube (mit Lieferant) und der Spezialwinkel (ohne).`,
+  trap:`Haben alle kritischen Artikel einen Lieferanten, bleibt ein Zweig leer, und der Merge kann hängen. Alternative: die Übersicht direkt nach dem Filter bauen.`,
+  order:["Split Out (Artikel einzeln)","Filter (unter Mindestbestand)","If (Lieferant hinterlegt?)","Merge (zusammenführen)","Aggregate (Übersicht bündeln)","Übersichtsmail"],
+  sim:{outputs:["kritisch + Lieferant → Bestellmail","kritisch, ohne Lieferant → Einkauf","unkritisch → gefiltert"],items:[
+    {l:"Schraube M8 · 50 / 500 · Würth",a:[0]},{l:"Dübel 10mm · 900 / 300 · Fischer",a:[2]},{l:"Spezialwinkel · 3 / 20 · –",a:[1]},{l:"Bohrer 8mm · 12 / 10 · Bosch",a:[2]}]}});
+
+/* ---------- PRAXIS-MODULE ---------- */
+add({id:"p1", mod:"plus", title:"HTTP Request & APIs", tag:"Praxis",
+  intro:`<p>Der <b>HTTP Request</b>-Node ist dein Universalschlüssel. Jede App mit API ist damit erreichbar, auch ohne eigenen Node.</p>
+  <table>
+  <tr><th>Feld</th><th>Bedeutung</th></tr>
+  <tr><td>Method</td><td><b>GET</b> = Daten holen · <b>POST</b> = Daten senden</td></tr>
+  <tr><td>URL</td><td>Adresse der API</td></tr>
+  <tr><td>Query Parameters</td><td>die Teile nach dem <code>?</code> (z. B. <code>latitude=48.06</code>)</td></tr>
+  <tr><td>Headers</td><td>Zusatzinfos, z. B. <code>Authorization: Bearer …</code></td></tr>
+  <tr><td>Authentication</td><td>besser über <b>Credentials</b> statt Key im Klartext</td></tr>
+  <tr><td>Body</td><td>bei POST: JSON, das du schickst</td></tr>
+  <tr><td>Options → Batching</td><td>Anfragen bremsen (Rate-Limit, siehe Case 11)</td></tr>
+  <tr><td>Options → Pagination</td><td>mehrere Ergebnisseiten automatisch holen</td></tr>
+  </table>
+  <div class="info"><b>Profi-Trick:</b> Viele API-Dokus zeigen einen <code>curl</code>-Befehl. Im HTTP-Node gibt es oben <b>„Import cURL“</b>: einfügen, fertig.</div>`,
+  task:`Hol mit <b>Manual Trigger → HTTP Request → Edit Fields</b> die aktuelle Temperatur für Villingen-Schwenningen von Open-Meteo (kostenlos, kein Key nötig). Gib am Ende nur ein Feld <code>temperatur</code> aus.`,
+  tips:["URL: <code>https://api.open-meteo.com/v1/forecast</code> · Method: GET",
+        "Query Parameters: <code>latitude</code> = 48.06 · <code>longitude</code> = 8.46 · <code>current</code> = temperature_2m",
+        "Im Edit-Fields-Node: Feld <code>temperatur</code> = <code>{{ $json.current.temperature_2m }}</code>"],
+  solution:`Manual Trigger → HTTP Request (GET, URL + 3 Query-Parameter) → Edit Fields (<code>temperatur</code> = <code>{{ $json.current.temperature_2m }}</code>, „Include Other Input Fields“ aus).`,
+  quiz:[{q:"Wo gehört ein API-Key am besten hin?",o:["Direkt in die URL","In n8n-Credentials","In eine Sticky Note"],a:1,e:"Credentials werden verschlüsselt gespeichert und landen nicht im exportierten Workflow-JSON."},
+        {q:"Die API liefert 100 Ergebnisse pro Seite, du brauchst alle 450. Welche Option?",o:["Batching","Pagination","Retry on Fail"],a:1,e:"Pagination holt die Folgeseiten automatisch."}]});
+
+add({id:"p2", mod:"plus", title:"Code-Node (Grundlagen)", tag:"Praxis",
+  intro:`<p>Der <b>Code-Node</b> ist für alles, was mit Standard-Nodes umständlich wäre. Erst prüfen, ob es einen fertigen Node gibt (Case 12: kein for-Loop nötig!).</p>
+  <h4>Zwei Modi</h4>
+  <table>
+  <tr><th>Modus</th><th>Zugriff</th><th>Rückgabe</th></tr>
+  <tr><td><b>Run Once for All Items</b></td><td><code>$input.all()</code> → Liste aller Items</td><td>Liste: <code>return [{ json: {...} }, …]</code></td></tr>
+  <tr><td><b>Run Once for Each Item</b></td><td><code>$json</code> → aktuelles Item</td><td>ein Objekt: <code>return { json: {...} }</code></td></tr>
+  </table>
+  <pre><code>// Run Once for All Items: Summe aller Beträge
+const summe = $input.all().reduce((s, i) => s + i.json.betrag, 0);
+return [{ json: { summe } }];</code></pre>
+  <pre><code>// Run Once for Each Item: Feld ergänzen (wie in Case 01)
+return { json: { ...$json, email: $json.email.toLowerCase() } };</code></pre>
+  <div class="info"><code>...$json</code> heißt: alle bisherigen Felder übernehmen und dann ergänzen.</div>`,
+  quiz:[{q:"Du willst aus 20 Items EINE Summe berechnen. Welcher Modus?",o:["Run Once for All Items","Run Once for Each Item"],a:0,e:"Nur dieser Modus sieht alle Items gleichzeitig."},
+        {q:"Was gibt der Modus „Each Item“ zurück?",o:["[{ json: … }, …]","{ json: … }","einen String"],a:1,e:"Pro Item ein Objekt mit json."},
+        {q:"Wofür steht ...$json?",o:["Löscht alle Felder","Kopiert alle vorhandenen Felder ins neue Objekt","Ist ein Kommentar"],a:1,e:"Das ist die JavaScript-Spread-Syntax."}]});
+
+add({id:"p3", mod:"plus", title:"KI-Nodes: Agent, Chain & Parser", tag:"KI",
+  intro:`<p>KI-Nodes bestehen aus einem <b>Haupt-Node</b> und angedockten <b>Sub-Nodes</b> (die Anschlüsse unten am Node).</p>
+  <table>
+  <tr><th>Node</th><th>Wann</th></tr>
+  <tr><td><b>Basic LLM Chain</b></td><td>Ein Prompt rein, eine Antwort raus. Zusammenfassen, Übersetzen, Klassifizieren. Für den Anfang meist die richtige Wahl.</td></tr>
+  <tr><td><b>AI Agent</b></td><td>Die KI entscheidet selbst, welche <b>Tools</b> sie nutzt (HTTP, Rechner, andere Workflows), und kann ein <b>Memory</b> haben. Für Chatbots und mehrstufige Aufgaben.</td></tr>
+  <tr><td><b>Chat Model</b> (Sub-Node)</td><td>Das Modell selbst: <b>Groq</b>, <b>Google Gemini</b>, OpenAI, Ollama (lokal) …</td></tr>
+  <tr><td><b>Structured Output Parser</b></td><td>zwingt die KI zu sauberem JSON, das du weiterverarbeiten kannst</td></tr>
+  <tr><td><b>Memory</b> (Sub-Node)</td><td>Gesprächsverlauf merken (für Agents/Chats)</td></tr>
+  <tr><td><b>Summarization Chain</b></td><td>lange Texte (z. B. PDFs) in Teilen zusammenfassen</td></tr>
+  <tr><td><b>Text Classifier</b></td><td>wie ein Switch, aber die KI entscheidet die Kategorie</td></tr>
+  </table>
+  <div class="info"><b>Kostenlos bleiben:</b> Groq (Free-Tier) oder Ollama lokal. Rate-Limits mit Loop + Wait abfangen (Case 11).</div>`,
+  task:`Baue: <b>Manual Trigger → Edit Fields</b> (Feld <code>text</code> mit einem Absatz aus deinem Kurs) → <b>Basic LLM Chain</b> mit Groq. Ergebnis als JSON: <code>{ "zusammenfassung": "3–5 Sätze", "schlagworte": ["…"] }</code>. Das ist der Kern deines LinkedIn-Posters.`,
+  tips:["Chat Model als Sub-Node andocken: Groq Chat Model, Credential mit deinem Groq-Key.",
+        "In der Chain „Require Specific Output Format“ einschalten und einen <b>Structured Output Parser</b> anhängen.",
+        "Im Parser ein JSON-Beispiel angeben: <code>{ \"zusammenfassung\": \"…\", \"schlagworte\": [\"a\",\"b\"] }</code>. Prompt: <code>Fasse zusammen: {{ $json.text }}</code>"],
+  solution:`Manual Trigger → Edit Fields (<code>text</code>) → Basic LLM Chain [Sub-Nodes: Groq Chat Model + Structured Output Parser]. Danach steht im Output <code>output.zusammenfassung</code> und <code>output.schlagworte</code>.`,
+  quiz:[{q:"Die KI soll nur einen Text zusammenfassen. Agent oder Chain?",o:["AI Agent","Basic LLM Chain"],a:1,e:"Keine Tools, keine Entscheidungen, also reicht die einfachere Chain."},
+        {q:"Tickets sollen per KI in Rechnung/Lieferung/Reklamation sortiert werden (wie Case 03, aber ohne Stichwörter). Welcher Node?",o:["Text Classifier","Summarization Chain","Merge"],a:0,e:"Der Text Classifier ist ein „KI-Switch“ mit einem Ausgang pro Kategorie."}]});
+
+add({id:"p4", mod:"plus", title:"Fehlerbehandlung & Betrieb", tag:"Praxis",
+  intro:`<table>
+  <tr><th>Werkzeug</th><th>Wo</th><th>Wofür</th></tr>
+  <tr><td><b>Retry On Fail</b></td><td>Node → Settings</td><td>bei wackligen APIs automatisch nochmal versuchen (z. B. 3× mit 5 s Pause)</td></tr>
+  <tr><td><b>On Error</b></td><td>Node → Settings</td><td><i>Stop Workflow</i> (Standard) · <i>Continue</i> · <i>Continue (using error output)</i> → eigener Fehler-Ausgang</td></tr>
+  <tr><td><b>Always Output Data</b></td><td>Node → Settings</td><td>auch bei 0 Treffern ein (leeres) Item ausgeben (Case 01)</td></tr>
+  <tr><td><b>Error Trigger</b></td><td>eigener Workflow</td><td>startet, wenn ein anderer Workflow abstürzt → z. B. Telegram/Mail an dich</td></tr>
+  <tr><td><b>Error Workflow</b></td><td>Workflow-Settings</td><td>dort den Fehler-Workflow auswählen</td></tr>
+  <tr><td><b>Stop and Error</b></td><td>Node</td><td>absichtlich abbrechen, wenn Daten unbrauchbar sind</td></tr>
+  <tr><td><b>Execute Workflow</b></td><td>Node</td><td>Sub-Workflows aufrufen (wiederverwendbare Bausteine)</td></tr>
+  <tr><td><b>Data Tables</b></td><td>Projekt</td><td>kleine Tabellen direkt in n8n (wie der Data Store in Make)</td></tr>
+  </table>
+  <h4>Dein lokales Setup</h4>
+  <ul>
+  <li>Workflows regelmäßig als JSON <b>exportieren</b> (Backup, z. B. in ein GitHub-Repo)</li>
+  <li>Docker-Volume nicht löschen, darin liegen Workflows und Credentials</li>
+  <li>Schedule-Workflows laufen nur, wenn der Mac an ist</li>
+  </ul>`,
+  quiz:[{q:"Ein HTTP-Request scheitert manchmal wegen Timeout. Erste Maßnahme?",o:["Retry On Fail","Error Trigger","Den Node löschen"],a:0,e:"Kurzzeitige Fehler löst ein automatischer Neuversuch."},
+        {q:"Du willst eine Telegram-Nachricht, wenn IRGENDEIN Workflow abstürzt.",o:["Retry On Fail","Ein Workflow mit Error Trigger, der in den anderen Workflows als Error Workflow eingetragen ist","Always Output Data"],a:1,e:"Den Error-Workflow baust du einmal und trägst ihn überall ein."},
+        {q:"Ein fehlerhaftes Item soll protokolliert werden, die anderen sollen weiterlaufen.",o:["On Error: Continue (using error output)","On Error: Stop Workflow","Stop and Error"],a:0,e:"So bekommt der Node einen zweiten Ausgang nur für die Fehler."}]});
+
+/* ---------- PROJEKT ---------- */
+add({id:"x1", mod:"projekt", title:"Projekt: Event-Filter", tag:"Projekt",
+  intro:`<p>Jetzt alles zusammen, an einem echten Projekt: Regionale Events (Stadtfeste, kleine Konzerte, Jahrmärkte) landen automatisch in deiner Web-App.</p>
+  <p><b>Ziel-Workflow:</b></p>
+  <div class="flow"><span class="node trig">Schedule (Mo 7:00)</span><span class="arrow">→</span><span class="node">HTTP Request (Quellen)</span><span class="arrow">→</span><span class="node">Split Out</span><span class="arrow">→</span><span class="node">KI: Daten aufbereiten</span><span class="arrow">→</span><span class="node">Filter (Distanz, Datum)</span><span class="arrow">→</span><span class="node">Switch (Kategorie)</span><span class="arrow">→</span><span class="node">Aggregate</span><span class="arrow">→</span><span class="node">GitHub (events.json)</span></div>
+  <p>Bearbeite die Schritte nacheinander. Jeder Schritt nutzt etwas aus den Cases.</p>`,
+  steps:[
+    {t:"Trigger",d:"Schedule Trigger montags früh, Zeitzone Europe/Berlin.",tip:"Lektion 3. Zum Bauen erst Manual Trigger nehmen und später tauschen."},
+    {t:"Quellen holen",d:"Eine Event-Quelle per HTTP Request abrufen (Veranstaltungs-API oder RSS-Feed einer Region).",tip:"Praxis-Modul HTTP. Für RSS gibt es den Node „RSS Read“."},
+    {t:"Einzeln machen",d:"Die Event-Liste in einzelne Items aufteilen.",tip:"Case 12 · Split Out"},
+    {t:"Aufbereiten",d:"KI macht aus jedem Event-Text ein sauberes JSON: titel, datum, ort, kategorie, eintritt.",tip:"Praxis-Modul KI · Structured Output Parser. Rate-Limit beachten → Case 11"},
+    {t:"Filtern",d:"Nur Events in den nächsten 8 Wochen, die nicht schon vorbei sind.",tip:"Case 06 · Filter mit Datumsvergleich: {{ DateTime.fromISO($json.datum) > $now }}"},
+    {t:"Kategorien",d:"Konzerte / Jahrmärkte / Spezial-Events trennen oder als Feld markieren.",tip:"Case 03 · Switch mit Fallback (sonst gehen Events verloren!)"},
+    {t:"Bündeln",d:"Alle Events zu einer Liste für die Web-App zusammenfassen.",tip:"Case 13 · Aggregate"},
+    {t:"Ausgeben",d:"Die Liste als events.json ins Repo my-project-26/event schreiben.",tip:"GitHub-Node: File → Edit (oder Create), Inhalt = {{ JSON.stringify($json.data) }}"},
+    {t:"Absichern",d:"Error Workflow eintragen und Retry für den HTTP-Request.",tip:"Praxis-Modul Fehlerbehandlung"}
+  ]});
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const KEY = "n8nlearn_v1";
+let state = {done:{}, last:"home"};
+try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) state = Object.assign(state, s); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+/* =========================================================
+   NAV
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const countable = () => L.filter(l => !l.noDone);
+function renderNav(){
+  let h = "";
+  MODULES.forEach(m => {
+    const ls = L.filter(l => l.mod === m.id);
+    if(!ls.length) return;
+    h += `<div class="mod">${m.title}</div>`;
+    ls.forEach(l => {
+      const done = state.done[l.id];
+      h += `<div class="nl ${state.last===l.id?'active':''} ${done?'done':''}" data-id="${l.id}">
+        ${l.noDone?'<span style="width:16px">•</span>':`<span class="chk">${done?'✓':''}</span>`}
+        <span>${l.title}</span>${l.tag?`<span class="tag">${l.tag}</span>`:''}</div>`;
+    });
+  });
+  $("#nav").innerHTML = h;
+  document.querySelectorAll(".nl").forEach(el => el.onclick = () => { go(el.dataset.id); $("#side").classList.remove("open"); });
+  const c = countable(), d = c.filter(l => state.done[l.id]).length;
+  $("#pbar").style.width = (d / c.length * 100) + "%";
+  $("#ptext").textContent = `${d} von ${c.length} Lektionen erledigt`;
+}
+$("#menuBtn").onclick = () => $("#side").classList.toggle("open");
+
+function go(id){
+  state.last = id; save(); renderNav();
+  const l = L.find(x => x.id === id) || L[0];
+  $("#main").innerHTML = renderLesson(l);
+  bind(l);
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function flowHtml(f){
+  return `<div class="flow">${f.map((n,i)=>`${i?'<span class="arrow">→</span>':''}<span class="node ${n==='?'?'q':''} ${i===0&&/Webhook|Trigger|Schedule/.test(n)?'trig':''}">${n==='?'?'❓':n}</span>`).join("")}</div>`;
+}
+function modTitle(id){ return (MODULES.find(m=>m.id===id)||{}).title || ""; }
+
+function renderLesson(l){
+  if(l.render==="home") return renderHome();
+  if(l.render==="nodes") return renderNodes();
+  if(l.render==="make") return renderMake();
+  let h = `<div class="sub">${modTitle(l.mod)}</div><h2>${l.title}</h2>`;
+  if(l.intro) h += `<div class="card">${l.intro}</div>`;
+  if(l.task){
+    h += `<div class="card"><h3>📋 Aufgabe ${l.file?'<span class="badge">Lehrer-Case</span>':''}</h3><p>${l.task}</p>`;
+    if(l.flow) h += flowHtml(l.flow);
+    if(l.testdata) h += `<p style="margin:12px 0 4px;color:var(--muted);font-size:13px">Testdaten</p><pre><code>${l.testdata}</code></pre>`;
+    if(l.file) h += `<div class="row" style="margin-top:10px"><a class="btn" href="cases/${l.file}" download>⬇ Workflow-JSON</a><button class="btn" data-copy="${l.file}">📋 JSON kopieren</button><span style="font-size:12px;color:var(--muted)">In n8n: kopieren und mit ⌘V auf der Arbeitsfläche einfügen</span></div>`;
+    h += `</div>`;
+  }
+  if(l.tips){
+    h += `<div class="card"><h3>💡 Tipps <span class="badge">erst selbst probieren</span></h3><div id="tipbox"></div>
+      <div class="row"><button class="btn" id="tipBtn">Tipp 1 zeigen</button>${l.solution?'<button class="btn" id="solBtn" disabled>Lösung zeigen</button>':''}</div><div id="solbox"></div></div>`;
+  }
+  if(l.sim) h += renderSim(l.sim);
+  if(l.order) h += `<div class="card"><h3>🔀 Reihenfolge-Übung</h3><p style="font-size:14px;color:var(--muted)">Klick die Nodes in der richtigen Reihenfolge an (nach dem Webhook).</p><div id="ordbox"></div></div>`;
+  if(l.trainer) h += renderTrainer(l.trainer);
+  if(l.quiz) h += `<div class="card"><h3>❓ Quiz</h3>${l.quiz.map((q,i)=>`<div class="q" data-q="${i}"><div class="qt">${q.q}</div>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<div class="expl"></div></div>`).join("")}</div>`;
+  if(l.steps) h += `<div class="card"><h3>🛠 Schritte</h3>${l.steps.map((s,i)=>`<div class="tr"><b>${i+1}. ${s.t}</b><div>${s.d}</div><button class="btn" style="margin-top:6px;font-size:12px;padding:4px 10px" data-st="${i}">Tipp</button><div class="hint" style="display:none" id="st${i}">${s.tip}</div></div>`).join("")}</div>`;
+  // nav
+  const c = L.filter(x=>!x.render); const idx = L.indexOf(l);
+  const prev = L[idx-1], next = L[idx+1];
+  h += `<div class="navbtns">
+    ${prev?`<button class="btn" onclick="go('${prev.id}')">← ${prev.title}</button>`:'<span></span>'}
+    ${!l.noDone?`<button class="btn ${state.done[l.id]?'ok':'primary'}" id="doneBtn">${state.done[l.id]?'✓ Erledigt':'Als erledigt markieren'}</button>`:''}
+    ${next?`<button class="btn" onclick="go('${next.id}')">${next.title} →</button>`:'<span></span>'}
+  </div>`;
+  return h;
+}
+
+function renderSim(s){
+  return `<div class="card"><h3>🧪 Simulator <span class="badge">${s.multi?'mehrere Ausgänge möglich':'je ein Ausgang'}</span></h3>
+  <p style="font-size:14px;color:var(--muted)">In welchem Ausgang landet welches Item? Erst zuordnen, dann prüfen.</p>
+  <div id="sim">${s.items.map((it,i)=>`<div class="simitem"><div class="lbl">${it.l}</div><div class="row">${s.outputs.map((o,j)=>`<button class="outbtn" data-i="${i}" data-j="${j}">${o}</button>`).join("")}</div></div>`).join("")}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="simCheck">Prüfen</button><button class="btn" id="simReset">Zurücksetzen</button><span id="simRes" class="res"></span></div></div>`;
+}
+
+function renderTrainer(t){
+  return `<div class="card"><h3>🎯 Expression-Trainer</h3><p style="font-size:14px;color:var(--muted)">Das ist <code>$json</code> des aktuellen Items:</p>
+  <pre><code>${JSON.stringify(t.data,null,2)}</code></pre>
+  ${t.tasks.map((x,i)=>`<div class="tr"><div><b>${i+1}.</b> ${x.t}</div>
+    <input class="expr" data-tr="${i}" placeholder="{{ $json… }}" spellcheck="false" autocapitalize="off" autocomplete="off">
+    <div class="row" style="margin-top:6px"><button class="btn" style="font-size:12px;padding:4px 10px" data-trc="${i}">Prüfen</button><button class="btn" style="font-size:12px;padding:4px 10px" data-trs="${i}">Lösung</button></div>
+    <div class="res" id="trr${i}"></div></div>`).join("")}</div>`;
+}
+
+function renderHome(){
+  const c = countable(), d = c.filter(l => state.done[l.id]).length;
+  const nextL = c.find(l => !state.done[l.id]);
+  let h = `<h2>⚡ n8n Lerncenter</h2><div class="sub">Gefiltert auf das, was du wirklich brauchst: Lehrer-Cases + Praxis für deine eigenen Projekte.</div>
+  <div class="card"><h3>So funktioniert's</h3>
+  <ul>
+  <li><b>Lehrer-Cases (01–16):</b> Aufgabe lesen → selbst in n8n bauen → bei Bedarf <b>Tipps nacheinander</b> aufdecken → Lösung vergleichen</li>
+  <li><b>Simulator:</b> vorhersagen, in welchem Ausgang welches Item landet</li>
+  <li><b>Workflow-JSON:</b> jeden Case herunterladen oder kopieren und direkt in dein n8n einfügen</li>
+  <li>Dein Fortschritt wird in diesem Browser gespeichert</li>
+  </ul>
+  ${nextL?`<button class="btn primary" onclick="go('${nextL.id}')">${d?'Weiter':'Los geht\'s'}: ${nextL.title} →</button>`:'<b>🎉 Alles erledigt!</b>'}
+  </div><div class="grid">`;
+  MODULES.filter(m=>m.id!=="start").forEach(m=>{
+    const ls = L.filter(l=>l.mod===m.id), dd = ls.filter(l=>state.done[l.id]).length;
+    h += `<div class="tile" onclick="go('${ls[0].id}')"><div class="t">${m.title}</div><div class="d">${ls.map(l=>l.title.replace(/^Case \d+ · /,'')).join(' · ')}</div><div class="d" style="margin-top:6px">${dd}/${ls.length} erledigt</div></div>`;
+  });
+  h += `</div><div class="row" style="margin-top:20px"><button class="btn" id="resetAll">Fortschritt zurücksetzen</button></div>`;
+  return h;
+}
+
+function renderNodes(){
+  const rows = [
+    ["t1","Kern","Manual Trigger · Webhook · Schedule Trigger","Startpunkte jedes Workflows"],
+    ["t1","Kern","Edit Fields (Set)","Felder anlegen, umbauen, umrechnen"],
+    ["t1","Kern","If · Switch · Filter","Logik: 2 Wege · viele Wege · aussortieren"],
+    ["t1","Kern","Merge · Compare Datasets","zusammenführen, anreichern, abgleichen"],
+    ["t1","Kern","Split Out · Aggregate · Summarize","Liste ↔ Items, Kennzahlen"],
+    ["t1","Kern","Sort · Limit · Remove Duplicates","ordnen, begrenzen, Dubletten raus"],
+    ["t1","Kern","Loop Over Items · Wait","nur bei Rate-Limits/Pausen"],
+    ["t1","Kern","Code","wenn kein fertiger Node passt"],
+    ["t2","Verbindung","HTTP Request","jede API, auch ohne eigenen Node"],
+    ["t2","Verbindung","Google Drive · Google Docs · Google Sheets","Franklin-PDFs, Logs, Reports"],
+    ["t2","Verbindung","Extract from File · Convert to File","PDF-/CSV-Inhalt lesen, Dateien erzeugen"],
+    ["t2","Verbindung","Telegram · Gmail · LinkedIn","Benachrichtigen, posten"],
+    ["t2","Verbindung","GitHub","JSON für deine Pages-Apps schreiben"],
+    ["t2","Verbindung","RSS Read","News-/Event-Feeds"],
+    ["t3","KI","Basic LLM Chain · AI Agent","Prompt → Antwort · Agent mit Tools"],
+    ["t3","KI","Groq / Gemini / Ollama Chat Model","das Modell (kostenlos möglich)"],
+    ["t3","KI","Structured Output Parser","sauberes JSON aus der KI"],
+    ["t3","KI","Text Classifier · Summarization Chain","KI-Switch · lange Texte zusammenfassen"],
+    ["t4","Betrieb","Error Trigger · Stop and Error","Fehler melden, gezielt abbrechen"],
+    ["t4","Betrieb","Execute Workflow","Sub-Workflows (Bausteine)"],
+    ["t4","Betrieb","Data Tables","kleine Datenbank in n8n"],
+    ["t4","Betrieb","Node-Settings: Retry · On Error · Always Output Data","Stabilität"]
+  ];
+  return `<h2>Node-Auswahl</h2><div class="sub">Von über 400 Nodes die rund 35, die du für Kurs und eigene Projekte brauchst</div>
+  <div class="card"><table><tr><th>Stufe</th><th>Nodes</th><th>Wofür</th></tr>
+  ${rows.map(r=>`<tr><td><span class="tier ${r[0]}">${r[1]}</span></td><td><b>${r[2]}</b></td><td>${r[3]}</td></tr>`).join("")}
+  </table></div>
+  <div class="card"><h3>Bewusst weggelassen</h3><p style="color:var(--muted);font-size:14px">Hunderte App-Nodes (Salesforce, HubSpot, Shopify, Jira …): Die funktionieren alle nach demselben Muster wie Google Sheets oder Telegram. Wer einen kann, kann alle. Dazu Vector Stores/RAG und LangChain-Spezialnodes: erst relevant, wenn du eigene Wissens-Chatbots baust.</p></div>
+  <div class="card"><h3>Entscheidungshilfe Logik</h3>
+  <table><tr><th>Frage</th><th>Node</th></tr>
+  <tr><td>Gibt es einen Sonst-Weg?</td><td>Nein → <b>Filter</b> · Ja → <b>If</b></td></tr>
+  <tr><td>Mehr als 2 Wege?</td><td><b>Switch</b> (Fallback an!)</td></tr>
+  <tr><td>Soll ein Item in mehrere Wege?</td><td>Switch + „all matching outputs“</td></tr>
+  <tr><td>Zwei Quellen verbinden?</td><td><b>Merge</b> (Combine by Field)</td></tr>
+  <tr><td>Was fehlt in Liste B?</td><td>Merge (Keep Non-Matches) / <b>Compare Datasets</b></td></tr>
+  <tr><td>Liste in einem Item → viele Items?</td><td><b>Split Out</b></td></tr>
+  <tr><td>Viele Items → eine Nachricht?</td><td><b>Aggregate</b></td></tr>
+  <tr><td>Nur Summe/Anzahl?</td><td><b>Summarize</b></td></tr>
+  <tr><td>Pausen zwischen Anfragen?</td><td><b>Loop Over Items + Wait</b></td></tr>
+  </table></div>`;
+}
+
+function renderMake(){
+  const r = [
+    ["Szenario","Workflow"],["Modul","Node"],["Bundle","Item"],["Trigger / Watch-Modul","Trigger-Node"],
+    ["Router","Switch (oder mehrere Verbindungen aus einem Node)"],["Filter (auf der Verbindung)","Filter-Node / If"],
+    ["Iterator","Split Out"],["Array Aggregator","Aggregate"],["Numeric/Text Aggregator","Summarize / Aggregate + Expression"],
+    ["Data Store","Data Tables"],["Set Variable","Edit Fields (Set)"],["HTTP – Make a request","HTTP Request"],
+    ["Run once","Test workflow"],["Scheduling (Uhr-Symbol)","Schedule Trigger"],["Error Handler (Resume/Ignore …)","Node-Settings → On Error / Error Trigger"],
+    ["{{1.feld}}","{{ $json.feld }} bzw. {{ $('Node').item.json.feld }}"],["Operations (Credits)","Executions (lokal unbegrenzt)"]
+  ];
+  return `<h2>Make → n8n</h2><div class="sub">Du kennst Make schon. Hier die Übersetzung.</div>
+  <div class="card"><table><tr><th>Make</th><th>n8n</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join("")}</table></div>
+  <div class="card"><h3>⚠️ Die 3 größten Umsteiger-Fallen</h3>
+  <div class="trap"><b>1. Unnötige Loops:</b> In n8n läuft jeder Node automatisch für jedes Item → Case 10</div>
+  <div class="trap"><b>2. Kein Fallback:</b> Ein Switch ohne Fallback verliert Items still → Case 03</div>
+  <div class="trap"><b>3. Merge wartet:</b> Leere Zweige können einen Merge blockieren → Case 09</div></div>`;
+}
+
+/* =========================================================
+   INTERAKTION
+   ========================================================= */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function bind(l){
+  const db = $("#doneBtn");
+  if(db) db.onclick = () => { state.done[l.id] = !state.done[l.id]; save(); go(l.id); };
+  const ra = $("#resetAll");
+  if(ra) ra.onclick = () => { if(confirmReset()){ state.done = {}; save(); go("home"); } };
+
+  // Copy JSON
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    try{ const t = await (await fetch("cases/"+b.dataset.copy)).text(); await navigator.clipboard.writeText(t); b.textContent="✓ Kopiert"; }
+    catch(e){ b.textContent="Kopieren ging nicht, bitte herunterladen"; }
+  });
+
+  // Tipps
+  if(l.tips){
+    let n = 0;
+    const tb = $("#tipBtn"), sb = $("#solBtn");
+    tb.onclick = () => {
+      if(n < l.tips.length){ $("#tipbox").insertAdjacentHTML("beforeend", `<div class="hint"><b>Tipp ${n+1}:</b> ${l.tips[n]}</div>`); n++; }
+      if(n >= l.tips.length){ tb.disabled = true; tb.textContent = "Alle Tipps gezeigt"; if(sb) sb.disabled = false; }
+      else tb.textContent = `Tipp ${n+1} zeigen`;
+    };
+    if(sb) sb.onclick = () => {
+      let h = `<div class="sol"><b>✅ Lösung:</b><br>${l.solution}</div>`;
+      if(l.explain) h += `<div class="info"><b>💡 Erklärung:</b><br>${l.explain}</div>`;
+      if(l.trap) h += `<div class="trap"><b>⚠️ Falle:</b><br>${l.trap}</div>`;
+      $("#solbox").innerHTML = h; sb.disabled = true;
+    };
+  }
+
+  // Quiz
+  if(l.quiz) document.querySelectorAll(".q[data-q]").forEach(qe => {
+    const q = l.quiz[+qe.dataset.q];
+    qe.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if(qe.dataset.answered) return; qe.dataset.answered = 1;
+      const j = +b.dataset.j;
+      qe.querySelectorAll(".opt").forEach((x,k)=>{ if(k===q.a) x.classList.add("right"); });
+      if(j!==q.a) b.classList.add("wrong");
+      qe.querySelector(".expl").innerHTML = (j===q.a?"✅ Richtig! ":"❌ Nicht ganz. ") + q.e;
+    });
+  });
+
+  // Simulator
+  if(l.sim){
+    const sel = l.sim.items.map(()=>new Set());
+    const paint = () => document.querySelectorAll("#sim .outbtn").forEach(b => {
+      b.className = "outbtn" + (sel[+b.dataset.i].has(+b.dataset.j) ? " sel" : "");
+    });
+    document.querySelectorAll("#sim .outbtn").forEach(b => b.onclick = () => {
+      const i=+b.dataset.i, j=+b.dataset.j;
+      if(l.sim.multi){ sel[i].has(j)?sel[i].delete(j):sel[i].add(j); } else { sel[i].clear(); sel[i].add(j); }
+      $("#simRes").textContent=""; paint();
+    });
+    $("#simReset").onclick = () => { sel.forEach(s=>s.clear()); $("#simRes").textContent=""; paint(); };
+    $("#simCheck").onclick = () => {
+      let ok = 0;
+      document.querySelectorAll("#sim .outbtn").forEach(b => {
+        const i=+b.dataset.i, j=+b.dataset.j, want=l.sim.items[i].a.includes(j), has=sel[i].has(j);
+        b.className = "outbtn" + (has&&want?" right":has&&!want?" wrong":!has&&want?" missed":"");
+      });
+      l.sim.items.forEach((it,i)=>{ const a=new Set(it.a); if(a.size===sel[i].size && [...a].every(x=>sel[i].has(x))) ok++; });
+      const r = $("#simRes");
+      r.className = "res " + (ok===l.sim.items.length?"ok":"bad");
+      r.textContent = ok===l.sim.items.length ? `✅ Alle ${ok} richtig!` : `${ok} von ${l.sim.items.length} richtig. Gestrichelt = richtiger Ausgang, den du nicht gewählt hast.`;
+    };
+  }
+
+  // Reihenfolge
+  if(l.order){
+    const box = $("#ordbox");
+    const start = () => {
+      const mixed = shuffle(l.order); let picked = [];
+      box.innerHTML = `<div class="ordlist">${mixed.map((x,k)=>`<div class="orditem" data-k="${k}"><span class="n"></span>${x}</div>`).join("")}</div><div class="row"><button class="btn" id="ordReset">Neu mischen</button><span class="res" id="ordRes"></span></div>`;
+      box.querySelectorAll(".orditem").forEach(el => el.onclick = () => {
+        if(el.classList.contains("picked")) return;
+        const name = mixed[+el.dataset.k]; picked.push(name);
+        el.classList.add("picked"); el.querySelector(".n").textContent = picked.length;
+        const pos = picked.length-1;
+        el.classList.add(l.order[pos]===name?"right":"wrong");
+        if(picked.length===l.order.length){
+          const ok = picked.every((p,i)=>p===l.order[i]);
+          box.querySelectorAll(".orditem").forEach(e=>e.style.opacity=1);
+          const r = $("#ordRes"); r.className = "res "+(ok?"ok":"bad");
+          r.innerHTML = ok ? "✅ Perfekte Reihenfolge!" : "❌ Richtig wäre: " + l.order.join(" → ");
+        }
+      });
+      $("#ordReset").onclick = start;
+    };
+    start();
+  }
+
+  // Expression-Trainer
+  if(l.trainer){
+    const check = i => {
+      const t = l.trainer.tasks[i], inp = document.querySelector(`[data-tr="${i}"]`), out = $("#trr"+i);
+      let code = inp.value.trim().replace(/^\{\{\s*/, "").replace(/\s*\}\}$/, "");
+      if(!code){ out.className="res bad"; out.textContent="Bitte eine Expression eingeben."; return; }
+      try{
+        const v = new Function("$json", '"use strict"; return (' + code + ');')(JSON.parse(JSON.stringify(l.trainer.data)));
+        const ok = JSON.stringify(v) === JSON.stringify(t.want);
+        out.className = "res " + (ok?"ok":"bad");
+        out.textContent = (ok?"✅ Richtig! Ergebnis: ":"❌ Ergebnis: ") + JSON.stringify(v) + (ok?"":"  (erwartet: " + JSON.stringify(t.want) + ")");
+      }catch(e){ out.className="res bad"; out.textContent="Fehler: " + e.message; }
+    };
+    document.querySelectorAll("[data-trc]").forEach(b => b.onclick = () => check(+b.dataset.trc));
+    document.querySelectorAll("[data-tr]").forEach(inp => inp.onkeydown = e => { if(e.key==="Enter") check(+inp.dataset.tr); });
+    document.querySelectorAll("[data-trs]").forEach(b => b.onclick = () => {
+      const i=+b.dataset.trs, out=$("#trr"+i); out.className="res"; out.innerHTML = "Lösung: <code>" + l.trainer.tasks[i].sol.replace(/</g,"&lt;") + "</code>";
+    });
+  }
+
+  // Projekt-Schritte
+  document.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { const e=$("#st"+b.dataset.st); e.style.display = e.style.display==="none"?"block":"none"; });
+}
+
+function confirmReset(){
+  const b = $("#resetAll");
+  if(b.dataset.sure){ return true; }
+  b.dataset.sure = 1; b.textContent = "Wirklich? Nochmal klicken"; b.classList.add("primary");
+  return false;
+}
+
+go(state.last || "home");
+</script>
+</body>
+</html>
