@@ -86,6 +86,11 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 .res{font-size:13px;margin-top:6px}
 .res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
 .tr{padding:12px 0;border-bottom:1px solid var(--line)}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+.ex pre{margin:0 0 8px;white-space:pre-wrap;word-break:break-word}
+.ex-what{font-size:14px;margin:4px 0}
+.ex-res{font-size:14px;color:var(--ok);margin-top:4px}
+.ex-res code{color:var(--ok)}
 .navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer}
@@ -166,30 +171,57 @@ add({id:"g1", mod:"basis", title:"Workflow, Nodes & Items", tag:"Basis",
     {q:"Was ist ein Item?",o:["Ein Node","Ein einzelner Datensatz (JSON-Objekt)","Ein ganzer Workflow"],a:1,e:"Items sind die Datensätze, die von Node zu Node wandern."}
   ]});
 
+const EXAMPLES = [
+  {e:"{{ $json.betrag }}", w:"Holt das Feld <i>betrag</i> aus dem aktuellen Item.", r:"1250"},
+  {e:"{{ $json.kunde.name }}", w:"Geht ins Feld <i>kunde</i> und holt dort <i>name</i>. Jeder Punkt geht eine Ebene tiefer.", r:"\"Müller GmbH\""},
+  {e:"{{ $json.positionen[0].artikel }}", w:"Nimmt aus der Liste <i>positionen</i> den ersten Eintrag ([0], gezählt wird ab 0) und davon das Feld <i>artikel</i>.", r:"\"Schraube\""},
+  {e:"{{ $json.kunde.email.toLowerCase() }}", w:"Holt die E-Mail und wandelt mit der JavaScript-Methode <code>toLowerCase()</code> alle Buchstaben in Kleinbuchstaben um. Wichtig zum Vergleichen, denn „MAX“ und „max“ sind für den Computer verschieden.", r:"\"max@mueller-gmbh.de\""},
+  {e:"{{ $json.positionen.length }}", w:"<code>length</code> zählt, wie viele Einträge eine Liste hat.", r:"2"},
+  {e:"{{ $json.betrag * 1.19 }}", w:"Rechnet direkt mit dem Feld, hier den Betrag plus 19 % MwSt.", r:"1487.5"},
+  {e:"{{ $('Webhook').item.json.body }}", w:"Holt Daten aus einem <b>anderen</b> Node, hier aus dem Node mit dem Namen „Webhook“. Nützlich, wenn ein späterer Node die ursprünglichen Daten braucht.", r:"der Body, so wie er am Webhook ankam"},
+  {e:"{{ $now.toFormat('dd.MM.yyyy') }}", w:"<code>$now</code> ist der aktuelle Zeitpunkt, <code>toFormat</code> macht daraus einen Text im gewünschten Format (Tag.Monat.Jahr).", r:"z. B. \"04.12.2026\""}
+];
 add({id:"g2", mod:"basis", title:"Expressions & Edit Fields", tag:"Trainer",
-  intro:`<p>Mit <b>Expressions</b> greifst du auf Daten zu. Sie stehen in <code>{{ }}</code> und sind im Grunde JavaScript.</p>
-  <table>
-  <tr><th>Expression</th><th>Bedeutung</th></tr>
-  <tr><td><code>{{ $json.betrag }}</code></td><td>Feld des aktuellen Items</td></tr>
-  <tr><td><code>{{ $json.kunde.name }}</code></td><td>verschachteltes Feld</td></tr>
-  <tr><td><code>{{ $json.positionen[0].artikel }}</code></td><td>erstes Element einer Liste</td></tr>
-  <tr><td><code>{{ $('Webhook').item.json.body }}</code></td><td>Daten aus einem <b>anderen</b> Node holen</td></tr>
-  <tr><td><code>{{ $now.toFormat('dd.MM.yyyy') }}</code></td><td>heutiges Datum</td></tr>
-  <tr><td><code>{{ $json.email.toLowerCase() }}</code></td><td>JavaScript-Methoden gehen direkt</td></tr>
-  </table>
-  <p><b>Edit Fields (Set)</b> ist der Node, um Felder neu anzulegen, umzubenennen oder umzurechnen. Er ist der wichtigste „Umbau“-Node. Mit <i>Include Other Input Fields</i> legst du fest, ob alte Felder erhalten bleiben.</p>
-  <div class="info">Tipp: Du kannst Felder aus dem Input-Panel einfach in ein Eingabefeld ziehen. n8n schreibt die Expression dann selbst.</div>`,
+  intro:`<p>Mit <b>Expressions</b> holst du Daten aus einem Item und kannst sie verändern. Sie stehen immer in <code>{{ }}</code>. Alles dazwischen ist JavaScript.</p>
+  <p>Für alle Beispiele gilt dieses Item:</p>
+  <pre><code>{
+  "kunde": { "name": "Müller GmbH", "email": "MAX@MUELLER-GMBH.DE" },
+  "betrag": 1250,
+  "positionen": [
+    { "artikel": "Schraube", "menge": 200 },
+    { "artikel": "Dübel",    "menge": 50 }
+  ]
+}</code></pre>
+  ${EXAMPLES.map(x=>`<div class="ex"><pre><code>${x.e}</code></pre><div class="ex-what"><b>Was passiert:</b> ${x.w}</div><div class="ex-res"><b>Ergebnis:</b> <code>${x.r}</code></div></div>`).join("")}
+  <h4>Die Bausteine einzeln</h4>
+  <div class="ex">
+  <div class="ex-what"><code>$json</code> = das aktuelle Item, also der Datensatz, der gerade durch den Node läuft.</div>
+  <div class="ex-what"><code>.</code> (Punkt) = „gehe hinein in“. <code>$json.kunde.name</code> heißt: im Item → in <i>kunde</i> → das Feld <i>name</i>.</div>
+  <div class="ex-what"><code>[0]</code> = Element Nummer 0 einer Liste. Gezählt wird ab 0, also ist <code>[0]</code> das erste und <code>[1]</code> das zweite.</div>
+  <div class="ex-what"><code>( )</code> am Ende = eine <b>Methode</b> ausführen, also eine fertige Funktion, die etwas mit dem Wert macht.</div>
+  </div>
+  <h4>Edit Fields (Set)</h4>
+  <p>In diesem Node trägst du Expressions am häufigsten ein. Du legst ein neues Feld an (Name links, Expression rechts), und n8n schreibt das Ergebnis ins Item. Beispiel: Feld <code>email_klein</code> = <code>{{ $json.kunde.email.toLowerCase() }}</code>. Mit <i>Include Other Input Fields</i> legst du fest, ob die alten Felder erhalten bleiben.</p>
+  <div class="info">Tipp: Du kannst Felder aus dem Input-Panel links einfach in ein Eingabefeld ziehen. n8n schreibt die Expression dann selbst.</div>`,
   trainer:{
     data:{kunde:{name:"Müller GmbH",email:"MAX@MUELLER-GMBH.DE"},betrag:1250,neukunde:false,positionen:[{artikel:"Schraube",menge:200},{artikel:"Dübel",menge:50}]},
     tasks:[
-      {t:"Gib den Firmennamen aus.",want:"Müller GmbH",sol:"{{ $json.kunde.name }}"},
-      {t:"Gib die E-Mail in Kleinbuchstaben aus.",want:"max@mueller-gmbh.de",sol:"{{ $json.kunde.email.toLowerCase() }}"},
-      {t:"Wie viele Positionen hat die Bestellung?",want:2,sol:"{{ $json.positionen.length }}"},
-      {t:"Gib den Artikel der ersten Position aus.",want:"Schraube",sol:"{{ $json.positionen[0].artikel }}"},
-      {t:"Berechne den Betrag inkl. 19 % MwSt.",want:1487.5,sol:"{{ $json.betrag * 1.19 }}"},
-      {t:"Ist der Betrag größer als 1000? (true/false)",want:true,sol:"{{ $json.betrag > 1000 }}"},
-      {t:"Alle Artikel als Text, getrennt mit Komma und Leerzeichen.",want:"Schraube, Dübel",sol:"{{ $json.positionen.map(p => p.artikel).join(', ') }}"},
-      {t:"Gesamtmenge aller Positionen.",want:250,sol:"{{ $json.positionen.reduce((s, p) => s + p.menge, 0) }}"}
+      {t:"Gib den Firmennamen aus.",want:"Müller GmbH",sol:"{{ $json.kunde.name }}",
+       ex:"Erst ins Feld <code>kunde</code>, dann darin das Feld <code>name</code>. Jeder Punkt geht eine Ebene tiefer."},
+      {t:"Gib die E-Mail in Kleinbuchstaben aus.",want:"max@mueller-gmbh.de",sol:"{{ $json.kunde.email.toLowerCase() }}",
+       ex:"<code>$json.kunde.email</code> holt die E-Mail (<code>MAX@MUELLER-GMBH.DE</code>). <code>.toLowerCase()</code> wandelt dann alle Großbuchstaben in Kleinbuchstaben um. Das brauchst du z. B., um E-Mails zu vergleichen (Case 01), denn für den Computer sind „MAX“ und „max“ verschieden."},
+      {t:"Wie viele Positionen hat die Bestellung?",want:2,sol:"{{ $json.positionen.length }}",
+       ex:"<code>positionen</code> ist eine Liste. <code>.length</code> gibt an, wie viele Einträge sie hat, hier 2. Ohne Klammern, weil <i>length</i> eine Eigenschaft ist und keine Methode."},
+      {t:"Gib den Artikel der ersten Position aus.",want:"Schraube",sol:"{{ $json.positionen[0].artikel }}",
+       ex:"<code>[0]</code> nimmt den ersten Eintrag der Liste (gezählt wird ab 0), <code>.artikel</code> dann dessen Feld <i>artikel</i>."},
+      {t:"Berechne den Betrag inkl. 19 % MwSt.",want:1487.5,sol:"{{ $json.betrag * 1.19 }}",
+       ex:"Mit Zahlenfeldern kannst du direkt rechnen: <code>*</code> mal, <code>/</code> geteilt, <code>+</code> plus, <code>-</code> minus. 1250 × 1,19 = 1487,5. Im Code steht ein Punkt statt Komma."},
+      {t:"Ist der Betrag größer als 1000? (true/false)",want:true,sol:"{{ $json.betrag > 1000 }}",
+       ex:"Ein Vergleich liefert <code>true</code> (stimmt) oder <code>false</code> (stimmt nicht). Solche Ja/Nein-Felder kannst du vorher berechnen und später im If-Node nur noch abfragen."},
+      {t:"Alle Artikel als Text, getrennt mit Komma und Leerzeichen.",want:"Schraube, Dübel",sol:"{{ $json.positionen.map(p => p.artikel).join(', ') }}",
+       ex:"Zwei Schritte: <code>.map(p =&gt; p.artikel)</code> geht durch jede Position (<code>p</code>) und nimmt nur den Artikel heraus. Aus der Liste wird <code>[\"Schraube\", \"Dübel\"]</code>. <code>.join(', ')</code> klebt die Einträge zu einem Text zusammen, mit „, “ dazwischen. So baust du in Case 13 die Slack-Nachricht."},
+      {t:"Gesamtmenge aller Positionen.",want:250,sol:"{{ $json.positionen.reduce((s, p) => s + p.menge, 0) }}",
+       ex:"<code>.reduce</code> fasst eine Liste zu einem Wert zusammen. <code>s</code> ist die Zwischensumme und startet bei <code>0</code> (die Zahl am Ende). Für jede Position <code>p</code> wird <code>p.menge</code> addiert: 0 + 200 + 50 = 250."}
     ]}});
 
 add({id:"g3", mod:"basis", title:"Trigger: Manual, Webhook, Schedule", tag:"Basis",
@@ -735,6 +767,7 @@ function renderMake(){
 /* =========================================================
    INTERAKTION
    ========================================================= */
+function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
 function bind(l){
@@ -837,13 +870,13 @@ function bind(l){
         const v = new Function("$json", '"use strict"; return (' + code + ');')(JSON.parse(JSON.stringify(l.trainer.data)));
         const ok = JSON.stringify(v) === JSON.stringify(t.want);
         out.className = "res " + (ok?"ok":"bad");
-        out.textContent = (ok?"✅ Richtig! Ergebnis: ":"❌ Ergebnis: ") + JSON.stringify(v) + (ok?"":"  (erwartet: " + JSON.stringify(t.want) + ")");
+        out.innerHTML = (ok?"✅ Richtig! Ergebnis: ":"❌ Ergebnis: ") + esc(JSON.stringify(v)) + (ok?"":"  (erwartet: " + esc(JSON.stringify(t.want)) + ")") + (ok&&t.ex?`<div class="ex-what" style="color:var(--text);margin-top:6px">💡 ${t.ex}</div>`:"");
       }catch(e){ out.className="res bad"; out.textContent="Fehler: " + e.message; }
     };
     document.querySelectorAll("[data-trc]").forEach(b => b.onclick = () => check(+b.dataset.trc));
     document.querySelectorAll("[data-tr]").forEach(inp => inp.onkeydown = e => { if(e.key==="Enter") check(+inp.dataset.tr); });
     document.querySelectorAll("[data-trs]").forEach(b => b.onclick = () => {
-      const i=+b.dataset.trs, out=$("#trr"+i); out.className="res"; out.innerHTML = "Lösung: <code>" + l.trainer.tasks[i].sol.replace(/</g,"&lt;") + "</code>";
+      const i=+b.dataset.trs, out=$("#trr"+i); out.className="res"; const t=l.trainer.tasks[i]; out.innerHTML = "Lösung: <code>" + esc(t.sol) + "</code>" + (t.ex?`<div class="ex-what" style="margin-top:6px">💡 ${t.ex}</div>`:"");
     });
   }
 
